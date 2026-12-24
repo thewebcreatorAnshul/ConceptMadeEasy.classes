@@ -25,7 +25,7 @@ interface StudentCalendarProps {
 
 interface CalendarEvent {
   id: string;
-  type: 'live-class';
+  type: 'live-class' | 'mock-test';
   title: string;
   subject: string;
   time: string;

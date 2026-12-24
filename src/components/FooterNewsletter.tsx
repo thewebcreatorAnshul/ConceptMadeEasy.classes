@@ -7,27 +7,22 @@ export default function FooterNewsletter() {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [inlineError, setInlineError] = useState('');
   const { addToast } = useToast();
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    setInlineError('');
 
-    if (!email || !email.trim()) {
-      addToast({
-        title: 'Error',
-        description: 'Please enter a valid email address.',
-        type: 'error'
-      });
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setInlineError('Please enter an email address.');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      addToast({
-        title: 'Invalid Email',
-        description: 'Please double-check your email format.',
-        type: 'warning'
-      });
+    if (!emailRegex.test(trimmed)) {
+      setInlineError('Please enter a valid email address.');
       return;
     }
 
@@ -37,24 +32,25 @@ export default function FooterNewsletter() {
       const id = 'news_' + Math.random().toString(36).substring(2, 11) + '_' + Date.now();
       await setDoc(doc(db, 'newsletters', id), {
         id,
-        email: email.trim().toLowerCase(),
+        email: trimmed.toLowerCase(),
         subscribedAt: new Date().toISOString(),
-        source: 'footer_signup'
+        source: 'footer_signup',
       });
 
       setSubscribed(true);
       setEmail('');
       addToast({
-        title: 'Subscription Successful!',
-        description: 'Thank you for subscribing! You will receive upcoming schedules and resources.',
-        type: 'success'
+        title: 'Subscribed',
+        description: 'You will receive batch updates and academic resources by email.',
+        type: 'success',
       });
     } catch (err: any) {
       console.error('Newsletter subscription error:', err);
+      setInlineError('Could not save your subscription right now. Please try again.');
       addToast({
-        title: 'Subscription Failed',
-        description: err.message || 'There was an issue saving your request. Please try again.',
-        type: 'error'
+        title: 'Subscription failed',
+        description: err.message || 'There was an issue saving your request.',
+        type: 'error',
       });
     } finally {
       setSubmitting(false);
@@ -62,66 +58,78 @@ export default function FooterNewsletter() {
   };
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 md:p-10 mb-12 transform hover:border-[#D09515]/30 transition-all duration-300">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        
-        {/* Left column: Text Content */}
-        <div className="lg:col-span-7 space-y-2">
-          <span className="text-[10px] font-black text-[#D09515] uppercase tracking-wider block">Stay Informed</span>
-          <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white font-sans">
-            Subscribe to CME Newsletter
-          </h3>
-          <p className="text-xs sm:text-sm text-white/70 font-semibold leading-relaxed max-w-xl">
-            Get early alerts on new batches, revised CBSE/Competitive board blueprints, and free mentor-curated formula sheets direct to your inbox.
+    <div className="mb-12 rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-8">
+      <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+        <div className="space-y-1.5 lg:col-span-7">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#ECC76A]">
+            Academic Updates
+          </p>
+          <h2 className="font-['Space_Grotesk'] text-xl font-bold tracking-tight text-white sm:text-2xl">
+            Receive batch announcements and study notes
+          </h2>
+          <p className="max-w-xl text-xs leading-relaxed text-white/70 sm:text-sm">
+            Occasional updates on upcoming batches, board exam schedules, and revision resources. No spam.
           </p>
         </div>
 
-        {/* Right column: Interactive Input Form */}
-        <div className="lg:col-span-5 w-full">
+        <div className="w-full lg:col-span-5">
           {subscribed ? (
-            <div className="bg-[#D09515]/10 border border-[#D09515]/20 rounded-2xl p-4 flex items-center gap-3.5 text-left text-[#D09515] animate-fade-in">
-              <div className="h-9 w-9 rounded-full bg-[#D09515] text-[#061F48] flex items-center justify-center shrink-0">
-                <Check className="h-5 w-5 stroke-[3]" />
+            <div className="flex items-center gap-3 rounded-xl border border-[#D09515]/35 bg-[#D09515]/12 p-4 text-left">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#D09515] text-[#061F48]">
+                <Check className="h-4 w-4 stroke-[3]" />
               </div>
               <div>
-                <p className="text-xs font-black uppercase tracking-wider">You're on the list!</p>
-                <p className="text-[11px] font-semibold text-white/85 mt-0.5">Welcome! Your priority updates are locked in.</p>
+                <p className="text-xs font-bold text-[#ECC76A]">Subscription saved</p>
+                <p className="mt-0.5 text-[11px] text-white/80">
+                  Thank you for subscribing to CME academic updates.
+                </p>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="relative flex flex-col sm:flex-row items-stretch gap-2.5">
-              <div className="relative flex-grow">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Mail className="h-4 w-4 text-white/40" />
+            <form onSubmit={handleSubscribe} noValidate className="space-y-2">
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <div className="relative flex-grow">
+                  <label htmlFor="footer-newsletter-email" className="sr-only">
+                    Email address
+                  </label>
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
+                  <input
+                    id="footer-newsletter-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (inlineError) setInlineError('');
+                    }}
+                    placeholder="Parent or student email"
+                    required
+                    disabled={submitting}
+                    className="w-full rounded-xl border border-white/15 bg-white/10 py-3 pl-10 pr-4 text-xs font-medium text-white placeholder-white/50 transition-colors focus:border-[#D09515] focus:bg-white/15 focus:outline-none"
+                  />
                 </div>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter parent or student email..."
-                  required
+                <button
+                  type="submit"
                   disabled={submitting}
-                  className="w-full bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/10 focus:border-[#D09515] rounded-xl pl-10 pr-4 py-3 text-xs font-semibold text-white placeholder-white/45 focus:outline-none focus:ring-1 focus:ring-[#D09515] transition-all"
-                />
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D09515] px-5 py-3 text-xs font-bold text-[#061F48] transition-colors hover:bg-white disabled:opacity-60 cursor-pointer"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Saving</span>
+                    </>
+                  ) : (
+                    <span>Subscribe</span>
+                  )}
+                </button>
               </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="bg-[#D09515] hover:bg-white hover:text-[#061F48] text-[#061F48] px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md active:scale-98"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Subscribing...</span>
-                  </>
-                ) : (
-                  <span>Subscribe</span>
-                )}
-              </button>
+              {inlineError && (
+                <p className="text-[11px] font-medium text-amber-300" role="alert">
+                  {inlineError}
+                </p>
+              )}
             </form>
           )}
         </div>
-
       </div>
     </div>
   );

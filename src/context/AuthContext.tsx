@@ -35,6 +35,8 @@ interface UserProfile {
   referralCount?: number;
   referralRewards?: number;
   isPaid?: boolean;
+  paymentReference?: string;
+  paymentMethod?: string;
   rollNumber?: string | null;
   aadhaarFrontName?: string;
   aadhaarBackName?: string;

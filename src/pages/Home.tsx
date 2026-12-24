@@ -1,308 +1,533 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  Brain,
   CheckCircle2,
-  ChevronRight,
+  ChevronDown,
+  ClipboardCheck,
   GraduationCap,
   HeartHandshake,
   Lightbulb,
+  Mail,
+  MessageSquare,
+  Phone,
   Sparkles,
   Target,
-  Trophy,
   Users,
-  ClipboardCheck,
-  Compass,
 } from 'lucide-react';
 import { ConceptLogo } from '../components/Logos';
+import CredentialsSection from '../components/CredentialsSection';
+import PageMeta from '../components/PageMeta';
+import { CME_CONTACT } from '../data/credentials';
 
-const learningPaths = [
+const OFFERINGS = [
   {
-    eyebrow: 'SCHOOL LEARNING',
-    title: 'Classes 6–10',
-    description: 'Build strong foundations, understand the “why”, and prepare with confidence for school assessments.',
-    tags: ['Concept clarity', 'School subjects', 'Practice'],
+    eyebrow: 'School Foundation',
+    title: 'Classes 6 to 10',
+    priceNote: 'From ₹1,499 / subject / month',
+    description:
+      'Subject-wise live classes that focus on understanding core concepts in Mathematics, Science, and school subjects—so homework and exams feel manageable.',
+    points: ['Capped 10-student micro-batches', 'Chapter concept maps & formula notes', 'Regular topic tests'],
     href: '/programs',
-    tone: 'cream',
     icon: BookOpen,
+    featured: false,
   },
   {
-    eyebrow: 'SENIOR SECONDARY',
-    title: 'Classes 11–12',
-    description: 'Strengthen subject fundamentals and develop a steady, structured approach to exam preparation.',
-    tags: ['Subject mastery', 'Revision', 'Problem solving'],
+    eyebrow: 'Senior Secondary',
+    title: 'Classes 11 & 12',
+    priceNote: 'From ₹3,499 / subject / month',
+    description:
+      'Structured support for Physics, Chemistry, Mathematics, and Biology with step-by-step NCERT derivations, board-pattern practice, and parent updates.',
+    points: ['CBSE & State Board alignment', 'Subjective answer review', 'Planned revision cycles'],
     href: '/programs',
-    tone: 'blue',
     icon: GraduationCap,
+    featured: true,
   },
   {
-    eyebrow: 'ENTRANCE PREPARATION',
-    title: 'JEE & NEET',
-    description: 'Prepare through concept-led study, purposeful practice, and test-focused learning support.',
-    tags: ['JEE', 'NEET', 'Test practice'],
+    eyebrow: 'Entrance & Mock Prep',
+    title: 'JEE, NEET & Test Series',
+    priceNote: 'Test series from ₹1,999',
+    description:
+      'Focused preparation and evaluated mock tests for board and entrance exams, including written feedback for subjective papers and CBT-style drills.',
+    points: ['Board & entrance test series', 'Error-log & weak-area tracking', 'Post-test discussion sessions'],
     href: '/test-series',
-    tone: 'gold',
     icon: Target,
+    featured: false,
   },
 ];
 
-const principles = [
+const WHY_CME = [
   {
     icon: Lightbulb,
-    title: 'Understand first',
-    description: 'Make room for clear explanations and the reasoning behind each concept—not just memorisation.',
+    title: 'Concept before memorisation',
+    description:
+      'Every topic starts with the underlying logic so students can handle unfamiliar exam questions instead of relying only on rote steps.',
+  },
+  {
+    icon: Users,
+    title: 'Small 10-student batches',
+    description:
+      'Live school and competitive batches are capped at 10 students so mentors can actually check comprehension and answer questions in class.',
   },
   {
     icon: ClipboardCheck,
-    title: 'Practise with purpose',
-    description: 'Use questions, revision, and test practice to turn what you learn into skills you can apply.',
+    title: 'Evaluated practice, not just quizzes',
+    description:
+      'Students receive step-wise feedback on subjective answers, derivations, and diagrams alongside structured revision plans.',
   },
   {
     icon: HeartHandshake,
-    title: 'Get support as you learn',
-    description: 'Keep academic guidance and doubt support part of your learning journey.',
+    title: 'Honest, accessible support',
+    description:
+      'Clear published fees, scholarship concessions up to 50% subject to verification, and direct coordinator access for parents.',
   },
 ];
 
-const tools = [
-  { icon: Brain, title: 'Study support', description: 'A focused place to continue your learning journey.', href: '/student-portal' },
-  { icon: ClipboardCheck, title: 'Test practice', description: 'Explore test-series options and exam practice.', href: '/test-series' },
-  { icon: Sparkles, title: 'Scholarship information', description: 'Review the available scholarship and fee-concession process.', href: '/scholarship' },
-  { icon: Compass, title: 'Find your programme', description: 'Explore learning options that fit your academic stage.', href: '/programs' },
+const PROCESS_STEPS = [
+  {
+    number: '01',
+    title: 'Share your learning goals',
+    description: 'Submit a quick enquiry or reach out on WhatsApp with the student’s class, board, and subjects.',
+  },
+  {
+    number: '02',
+    title: 'Counselling & batch fit',
+    description: 'A coordinator helps choose the right subject track, timing slot, and checks scholarship eligibility if applicable.',
+  },
+  {
+    number: '03',
+    title: 'Start live concept classes',
+    description: 'Join capped online batches with structured notes, regular homework review, and guided doubt support.',
+  },
+  {
+    number: '04',
+    title: 'Test, review & improve',
+    description: 'Periodic assessments and feedback highlight which chapters are solid and where more practice is needed.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Are classes conducted online or in person?',
+    a: 'CME operates online-first, delivering live interactive classes directly to students from their desks across India—removing daily commute time while keeping batches small.',
+  },
+  {
+    q: 'How large are the live batches?',
+    a: 'Core live tuition batches are capped at 10 students so teachers can address individual questions and keep sessions interactive.',
+  },
+  {
+    q: 'How do scholarship fee concessions work?',
+    a: 'You can use the online Scholarship Estimator for a provisional estimate (capped at 50%). Final concessions are confirmed only after reviewing academic records during counselling.',
+  },
+  {
+    q: 'Can I enrol in just one subject or a standalone test series?',
+    a: 'Yes. Classes 6–12 tuition is offered subject-wise, and Board, JEE, and NEET test series can be taken independently.',
+  },
+  {
+    q: 'How are fees paid?',
+    a: 'Fees are paid directly using the official CME UPI QR shown inside the payment flow. Keep your UPI transaction reference (UTR) for verification and receipt generation.',
+  },
 ];
 
 export default function Home() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
   return (
-    <main className="overflow-hidden bg-[#FBFAF7] text-[#10264A] dark:bg-[#06152F] dark:text-white">
-      {/* Hero */}
-      <section className="relative isolate">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#D7A52A]/15 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-28 bottom-0 h-72 w-72 rounded-full bg-blue-200/25 blur-3xl dark:bg-blue-500/10" />
+    <div className="bg-[#F8F5ED] text-[#061F48] dark:bg-[#06142B] dark:text-white">
+      <PageMeta
+        title="Concept Made Easy Classes | Understand. Learn. Succeed."
+        description="Concept Made Easy Classes (CME) offers concept-led online tuition, capped 10-student batches, and evaluated test series for Classes 6–12, Boards, JEE, and NEET."
+      />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-10 lg:pb-24 lg:pt-24">
-          <div className="relative z-10">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#D7A52A]/35 bg-white/80 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#10264A] shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-[#F3D68A]">
-              <span className="h-2 w-2 rounded-full bg-[#D7A52A]" />
-              Learning built around understanding
-            </div>
-
-            <h1 className="max-w-3xl text-4xl font-black leading-[1.06] tracking-[-0.045em] sm:text-5xl md:text-6xl xl:text-[4.35rem]">
-              Learn the concept.
-              <span className="mt-1 block text-[#B98516] dark:text-[#E9C66E]">Own the outcome.</span>
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-7 text-[#52617A] dark:text-slate-300 sm:text-lg sm:leading-8">
-              Concept Made Easy Classes helps students build understanding, practise with purpose, and move forward with greater confidence—from school learning to JEE and NEET preparation.
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden border-b border-[#061F48]/8 dark:border-white/8">
+        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-24 lg:pt-20">
+          {/* Left Copy */}
+          <div className="lg:col-span-7">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#D09515]/30 bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#8F650D] dark:border-[#D09515]/35 dark:bg-[#0B2042] dark:text-[#ECC76A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D09515]" />
+              Online Concept-Based Education
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <h1 className="mt-6 font-['Space_Grotesk'] text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-[#061F48] dark:text-white sm:text-5xl lg:text-[3.5rem]">
+              Clear concepts build lasting academic confidence.
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#475569] dark:text-slate-300 sm:text-lg">
+              Concept Made Easy Classes helps students in Classes 6–12 understand subjects from the ground up—through small live batches, purposeful practice, and evaluated test series for Boards, JEE, and NEET.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/programs"
-                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-[#10264A] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(16,38,74,0.18)] transition hover:-translate-y-0.5 hover:bg-[#1A396B] focus:outline-none focus:ring-4 focus:ring-[#D7A52A]/30 dark:bg-[#E8C66D] dark:text-[#10264A] dark:hover:bg-[#F1D88F]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#061F48] px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0D326D] dark:bg-[#D09515] dark:text-[#061F48] dark:hover:bg-[#E4AD2E]"
               >
-                Explore learning programmes
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <span>Explore Programs</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/about"
-                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#10264A]/15 bg-white/75 px-7 py-4 text-sm font-extrabold text-[#10264A] transition hover:border-[#D7A52A] hover:bg-white focus:outline-none focus:ring-4 focus:ring-[#D7A52A]/20 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+                to="/contact"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#061F48]/15 bg-white px-6 text-sm font-bold text-[#061F48] transition-colors hover:border-[#D09515] hover:bg-[#FAF8F2] dark:border-white/15 dark:bg-[#0B2042] dark:text-white dark:hover:bg-white/10"
               >
-                Get to know CME
-                <ChevronRight className="h-4 w-4" />
+                <span>Book Free Counselling</span>
               </Link>
             </div>
 
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#10264A]/10 pt-6 text-sm font-semibold text-[#52617A] dark:border-white/10 dark:text-slate-300">
-              <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#B98516]" /> Concept-first learning</span>
-              <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#B98516]" /> Practice-led progress</span>
-              <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#B98516]" /> Student-focused support</span>
-            </div>
+            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-[#061F48]/10 pt-6 dark:border-white/10">
+              <div>
+                <dt className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">Batch Size</dt>
+                <dd className="mt-0.5 font-['Space_Grotesk'] text-lg font-bold text-[#061F48] dark:text-white">Max 10</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">Grades Covered</dt>
+                <dd className="mt-0.5 font-['Space_Grotesk'] text-lg font-bold text-[#061F48] dark:text-white">Classes 6–12</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">Scholarship Cap</dt>
+                <dd className="mt-0.5 font-['Space_Grotesk'] text-lg font-bold text-[#061F48] dark:text-white">Up to 50%</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
-            <div aria-hidden="true" className="absolute inset-5 rounded-[2.5rem] bg-[#D7A52A]/15 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white p-5 shadow-[0_28px_80px_rgba(16,38,74,0.13)] dark:border-white/10 dark:bg-[#0B2043] sm:rounded-[2.5rem] sm:p-7">
-              <div className="flex items-center justify-between border-b border-[#10264A]/10 pb-4 dark:border-white/10">
+          {/* Right Brand Card */}
+          <div className="lg:col-span-5">
+            <div className="mx-auto max-w-md rounded-3xl border border-[#061F48]/10 bg-white p-6 shadow-[0_20px_50px_rgba(6,31,72,0.08)] dark:border-white/10 dark:bg-[#0B2042] sm:p-7">
+              <div className="flex items-center justify-between border-b border-[#061F48]/10 pb-4 dark:border-white/10">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#B98516]">The CME approach</p>
-                  <p className="mt-1 text-lg font-extrabold text-[#10264A] dark:text-white">A clearer way to learn</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+                    Our Guiding Motto
+                  </p>
+                  <p className="mt-0.5 font-['Space_Grotesk'] text-base font-bold text-[#061F48] dark:text-white">
+                    Understand. Learn. Succeed.
+                  </p>
                 </div>
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F7EBCB] text-[#10264A] dark:bg-[#D7A52A]/15 dark:text-[#E9C66E]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7EED3] text-[#8F650D] dark:bg-[#D09515]/15 dark:text-[#ECC76A]">
                   <Sparkles className="h-5 w-5" />
                 </div>
               </div>
 
-              <div className="grid min-h-[270px] place-items-center py-5 sm:min-h-[320px]">
-                <ConceptLogo className="h-auto max-h-[300px] w-full max-w-[330px] drop-shadow-sm" />
+              <div className="flex items-center justify-center py-4">
+                <ConceptLogo className="h-auto max-h-[250px] w-full max-w-[260px] dark:hidden" />
+                <ConceptLogo inverted className="hidden h-auto max-h-[250px] w-full max-w-[260px] dark:block" />
               </div>
 
-              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 {[
-                  { n: '01', title: 'Understand', text: 'Build clarity' },
-                  { n: '02', title: 'Practise', text: 'Apply learning' },
-                  { n: '03', title: 'Progress', text: 'Keep improving' },
+                  { n: '01', label: 'Understand', sub: 'Core reasoning' },
+                  { n: '02', label: 'Practise', sub: 'Guided drills' },
+                  { n: '03', label: 'Review', sub: 'Clear feedback' },
                 ].map((step) => (
-                  <div key={step.n} className="rounded-2xl bg-[#F7F5EF] p-3 dark:bg-white/5 sm:p-4">
-                    <span className="text-[10px] font-black tracking-widest text-[#B98516]">{step.n}</span>
-                    <p className="mt-1 text-xs font-extrabold text-[#10264A] dark:text-white sm:text-sm">{step.title}</p>
-                    <p className="mt-1 text-[10px] leading-4 text-[#65718A] dark:text-slate-400 sm:text-xs">{step.text}</p>
+                  <div
+                    key={step.n}
+                    className="rounded-xl border border-[#061F48]/8 bg-[#F8F5ED] p-3 text-left dark:border-white/10 dark:bg-[#071834]"
+                  >
+                    <span className="font-mono text-[10px] font-bold text-[#9A6B0C] dark:text-[#ECC76A]">
+                      {step.n}
+                    </span>
+                    <p className="mt-0.5 text-xs font-bold text-[#061F48] dark:text-white">{step.label}</p>
+                    <p className="text-[10px] text-[#64748B] dark:text-slate-400">{step.sub}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="absolute -bottom-4 -left-2 hidden items-center gap-3 rounded-2xl border border-white/80 bg-white px-4 py-3 shadow-lg dark:border-white/10 dark:bg-[#10264A] sm:flex">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#10264A] text-[#E9C66E] dark:bg-[#D7A52A]/15">
-                <BookOpen className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-xs font-extrabold text-[#10264A] dark:text-white">Concept before memorisation</p>
-                <p className="mt-0.5 text-[11px] text-[#65718A] dark:text-slate-400">A principle for every learner</p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Learning paths */}
-      <section className="border-y border-[#10264A]/8 bg-white/70 py-16 dark:border-white/10 dark:bg-white/[0.025] sm:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="mb-10 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#B98516]">Choose your learning path</p>
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-[#10264A] dark:text-white sm:text-4xl">A starting point for every stage.</h2>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-[#65718A] dark:text-slate-300 sm:text-base">Explore the learning options relevant to where you are today—and where you want to go next.</p>
-            </div>
-            <Link to="/programs" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#10264A] transition hover:text-[#B98516] dark:text-[#E9C66E]">
-              View all programmes <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+      {/* BRIEF INTRO & CREDENTIALS STRIP */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <CredentialsSection variant="compact" />
+      </section>
 
-          <div className="grid gap-5 lg:grid-cols-3">
-            {learningPaths.map(({ eyebrow, title, description, tags, href, tone, icon: Icon }) => (
+      {/* KEY OFFERINGS */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 sm:pb-20 lg:px-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+              What We Offer
+            </p>
+            <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-[-0.025em] text-[#061F48] dark:text-white sm:text-4xl">
+              Programs structured around each academic stage
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#526075] dark:text-slate-300 sm:text-base">
+              Choose subject-wise tuition for steady school performance, or evaluated mock test series for Boards, JEE, and NEET.
+            </p>
+          </div>
+          <Link
+            to="/programs"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#061F48] hover:text-[#9A6B0C] dark:text-[#ECC76A]"
+          >
+            View all programs &amp; fees <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {OFFERINGS.map((item) => {
+            const Icon = item.icon;
+            return (
               <article
-                key={title}
-                className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(16,38,74,0.10)] sm:p-7 ${
-                  tone === 'blue'
-                    ? 'border-[#10264A] bg-[#10264A] text-white'
-                    : tone === 'gold'
-                    ? 'border-[#E4C66F]/60 bg-[#F8EDCF] text-[#10264A] dark:border-[#D7A52A]/30 dark:bg-[#D7A52A]/10 dark:text-white'
-                    : 'border-[#10264A]/10 bg-[#FBFAF7] text-[#10264A] dark:border-white/10 dark:bg-[#0B2043] dark:text-white'
+                key={item.title}
+                className={`flex h-full flex-col rounded-2xl border p-6 transition-all sm:p-7 ${
+                  item.featured
+                    ? 'border-[#061F48] bg-[#061F48] text-white shadow-lg dark:border-[#D09515]/50 dark:bg-[#0D2752]'
+                    : 'border-[#061F48]/10 bg-white text-[#061F48] hover:border-[#D09515]/45 hover:shadow-md dark:border-white/10 dark:bg-[#0B2042] dark:text-white'
                 }`}
               >
-                <div className="mb-7 flex items-start justify-between">
-                  <div className={`grid h-12 w-12 place-items-center rounded-2xl ${
-                    tone === 'blue' ? 'bg-white/10 text-[#E9C66E]' : tone === 'gold' ? 'bg-white/70 text-[#9A6B0B] dark:bg-white/10 dark:text-[#E9C66E]' : 'bg-[#10264A] text-[#E9C66E] dark:bg-[#D7A52A]/15'
-                  }`}>
-                    <Icon className="h-6 w-6" />
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                      item.featured
+                        ? 'bg-white/10 text-[#ECC76A]'
+                        : 'bg-[#F7EED3] text-[#8F650D] dark:bg-[#D09515]/15 dark:text-[#ECC76A]'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <span className={`rounded-full px-3 py-1.5 text-[9px] font-black tracking-[0.14em] ${
-                    tone === 'blue' ? 'bg-white/10 text-[#F3D68A]' : 'bg-[#D7A52A]/15 text-[#94660D] dark:text-[#E9C66E]'
-                  }`}>{eyebrow}</span>
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-[0.14em] ${
+                      item.featured ? 'text-[#ECC76A]' : 'text-[#64748B] dark:text-slate-400'
+                    }`}
+                  >
+                    {item.eyebrow}
+                  </span>
                 </div>
-                <h3 className="text-2xl font-black tracking-tight">{title}</h3>
-                <p className={`mt-3 min-h-[72px] text-sm leading-6 ${tone === 'blue' ? 'text-white/75' : 'text-[#65718A] dark:text-slate-300'}`}>{description}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <span key={tag} className={`rounded-full px-3 py-1.5 text-[10px] font-bold ${tone === 'blue' ? 'bg-white/10 text-white/85' : 'bg-[#10264A]/5 text-[#52617A] dark:bg-white/5 dark:text-slate-300'}`}>{tag}</span>
+
+                <h3 className="mt-6 font-['Space_Grotesk'] text-2xl font-bold tracking-tight">
+                  {item.title}
+                </h3>
+                <p
+                  className={`mt-1 text-xs font-semibold ${
+                    item.featured ? 'text-[#ECC76A]' : 'text-[#9A6B0C] dark:text-[#ECC76A]'
+                  }`}
+                >
+                  {item.priceNote}
+                </p>
+                <p
+                  className={`mt-4 text-sm leading-relaxed ${
+                    item.featured ? 'text-white/80' : 'text-[#526075] dark:text-slate-300'
+                  }`}
+                >
+                  {item.description}
+                </p>
+
+                <ul className="mt-6 space-y-2.5 border-t pt-5 text-xs font-medium border-current/10">
+                  {item.points.map((pt) => (
+                    <li key={pt} className="flex items-center gap-2">
+                      <CheckCircle2
+                        className={`h-4 w-4 shrink-0 ${
+                          item.featured ? 'text-[#ECC76A]' : 'text-[#9A6B0C] dark:text-[#ECC76A]'
+                        }`}
+                      />
+                      <span className={item.featured ? 'text-white/90' : 'text-[#334155] dark:text-slate-200'}>
+                        {pt}
+                      </span>
+                    </li>
                   ))}
-                </div>
-                <Link to={href} className={`mt-7 inline-flex items-center gap-2 border-t pt-5 text-sm font-extrabold transition group-hover:gap-3 ${
-                  tone === 'blue' ? 'border-white/15 text-[#F3D68A]' : 'border-[#10264A]/10 text-[#10264A] dark:border-white/10 dark:text-[#E9C66E]'
-                }`}>
-                  Explore this path <ArrowRight className="h-4 w-4" />
+                </ul>
+
+                <Link
+                  to={item.href}
+                  className={`mt-auto pt-6 inline-flex items-center gap-2 text-sm font-bold transition-all hover:gap-3 ${
+                    item.featured ? 'text-[#ECC76A]' : 'text-[#061F48] dark:text-[#ECC76A]'
+                  }`}
+                >
+                  Explore details <ArrowRight className="h-4 w-4" />
                 </Link>
               </article>
-            ))}
+            );
+          })}
+        </div>
+      </section>
+
+      {/* WHY CHOOSE CME */}
+      <section className="border-y border-[#061F48]/8 bg-white py-16 dark:border-white/10 dark:bg-[#081A38] sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+          <div className="lg:col-span-5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+              Why Choose CME
+            </p>
+            <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold leading-tight tracking-[-0.025em] text-[#061F48] dark:text-white sm:text-4xl">
+              Practical teaching built for real students—not crowded webinars.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#526075] dark:text-slate-300 sm:text-base">
+              Most students don’t struggle because they lack effort; they struggle when doubts go unanswered or topics move too fast. We keep class sizes small and explanations grounded so learning stays consistent.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#061F48] px-5 py-3 text-xs font-bold text-white transition-colors hover:bg-[#0D326D] dark:bg-[#D09515] dark:text-[#061F48]"
+              >
+                Meet our team <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                to="/scholarship"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#061F48]/15 px-5 py-3 text-xs font-bold text-[#061F48] transition-colors hover:border-[#D09515] dark:border-white/15 dark:text-white"
+              >
+                Estimate scholarship
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+            {WHY_CME.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-[#061F48]/10 bg-[#FAF8F2] p-5 dark:border-white/10 dark:bg-[#0B2042] sm:p-6"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#9A6B0C] shadow-sm dark:bg-[#071834] dark:text-[#ECC76A]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 font-['Space_Grotesk'] text-base font-bold text-[#061F48] dark:text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#526075] dark:text-slate-300">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Method */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-20 lg:px-10">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#B98516]">The learning philosophy</p>
-            <h2 className="mt-4 text-3xl font-black leading-tight tracking-[-0.04em] text-[#10264A] dark:text-white sm:text-4xl">Good learning goes beyond the answer.</h2>
-            <p className="mt-5 text-sm leading-7 text-[#65718A] dark:text-slate-300 sm:text-base">
-              It starts with a question, grows through understanding, and becomes stronger with practice. CME’s learning philosophy puts the process—not shortcuts—at the centre.
+      {/* PROCESS */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+            How It Works
+          </p>
+          <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-[-0.025em] text-[#061F48] dark:text-white sm:text-4xl">
+            A straightforward path to getting started
+          </h2>
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PROCESS_STEPS.map((step) => (
+            <div
+              key={step.number}
+              className="rounded-2xl border border-[#061F48]/10 bg-white p-6 dark:border-white/10 dark:bg-[#0B2042]"
+            >
+              <span className="font-mono text-xs font-bold tracking-widest text-[#9A6B0C] dark:text-[#ECC76A]">
+                STEP {step.number}
+              </span>
+              <h3 className="mt-3 font-['Space_Grotesk'] text-lg font-bold text-[#061F48] dark:text-white">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#526075] dark:text-slate-300">
+                {step.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* MSME, ISO & CDP CREDENTIALS */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
+        <CredentialsSection />
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-[#061F48]/8 bg-white py-16 dark:border-white/10 dark:bg-[#081A38] sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+              FAQ
             </p>
-            <Link to="/about" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#10264A] px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-[#1A396B] dark:bg-[#E8C66D] dark:text-[#10264A]">
-              Discover our approach <ArrowRight className="h-4 w-4" />
+            <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-[-0.025em] text-[#061F48] dark:text-white">
+              Common questions from parents &amp; students
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
+              Still unsure about batch timings, subject selection, or fees? Speak with our coordinators directly.
+            </p>
+            <Link
+              to="/contact"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#061F48] underline underline-offset-4 hover:text-[#9A6B0C] dark:text-[#ECC76A]"
+            >
+              Ask a question <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="space-y-4">
-            {principles.map(({ icon: Icon, title, description }, index) => (
-              <div key={title} className="group flex gap-4 rounded-2xl border border-[#10264A]/10 bg-white p-5 transition hover:border-[#D7A52A]/50 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.035] sm:gap-5 sm:p-6">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#F7EBCB] text-[#10264A] dark:bg-[#D7A52A]/15 dark:text-[#E9C66E]">
-                  <Icon className="h-5 w-5" />
+          <div className="space-y-3 lg:col-span-8">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={faq.q}
+                  className="overflow-hidden rounded-xl border border-[#061F48]/10 bg-[#FAF8F2] dark:border-white/10 dark:bg-[#0B2042]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#061F48] dark:text-white cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#9A6B0C] transition-transform dark:text-[#ECC76A] ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[#061F48]/8 px-5 py-4 text-sm leading-relaxed text-[#526075] dark:border-white/10 dark:text-slate-300">
+                      {faq.a}
+                    </div>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-base font-extrabold text-[#10264A] dark:text-white sm:text-lg">{title}</h3>
-                    <span className="text-[10px] font-black tracking-widest text-[#B98516]">0{index + 1}</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-[#65718A] dark:text-slate-300">{description}</p>
-                </div>
-                <ArrowRight className="mt-1 hidden h-4 w-4 shrink-0 text-[#B98516] transition group-hover:translate-x-1 sm:block" />
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CLOSING CONVERSION BAND */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="rounded-3xl bg-[#061F48] px-6 py-10 text-white shadow-xl sm:px-10 sm:py-14 lg:px-14">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ECC76A]">
+                Admissions &amp; Enquiries
+              </p>
+              <h2 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
+                Ready to discuss the right learning plan?
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+                Tell us your class, board, and preferred subjects. Our team will share available batch slots, fee details, and scholarship steps with no obligation.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/80">
+                <a href={CME_CONTACT.primaryPhoneHref} className="inline-flex items-center gap-1.5 hover:text-[#ECC76A]">
+                  <Phone className="h-3.5 w-3.5 text-[#ECC76A]" />
+                  {CME_CONTACT.primaryPhoneDisplay}
+                </a>
+                <a href={`mailto:${CME_CONTACT.email}`} className="inline-flex items-center gap-1.5 hover:text-[#ECC76A]">
+                  <Mail className="h-3.5 w-3.5 text-[#ECC76A]" />
+                  {CME_CONTACT.email}
+                </a>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Student tools */}
-      <section className="bg-[#F1EFE8] py-16 dark:bg-[#091B38] sm:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#B98516]">Your next step</p>
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-[#10264A] dark:text-white sm:text-4xl">Find the support you need.</h2>
-            <p className="mt-4 text-sm leading-6 text-[#65718A] dark:text-slate-300 sm:text-base">Jump straight to a useful part of the CME learning experience.</p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {tools.map(({ icon: Icon, title, description, href }) => (
-              <Link key={title} to={href} className="group rounded-2xl border border-[#10264A]/10 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-[#D7A52A]/60 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.04] sm:p-6">
-                <div className="flex items-center justify-between">
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#10264A] text-[#E9C66E] dark:bg-[#D7A52A]/15">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-[#B98516] transition-transform group-hover:translate-x-1" />
-                </div>
-                <h3 className="mt-5 text-base font-extrabold text-[#10264A] dark:text-white">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#65718A] dark:text-slate-300">{description}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className="px-5 py-16 sm:px-8 sm:py-24 lg:px-10">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#10264A] px-6 py-10 text-white shadow-[0_25px_70px_rgba(16,38,74,0.22)] sm:rounded-[2.5rem] sm:px-12 sm:py-14 lg:px-16">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[45px] border-[#D7A52A]/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-[#D7A52A]/10 blur-3xl" />
-          <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E9C66E]/25 bg-white/5 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#F3D68A]">
-                <Trophy className="h-3.5 w-3.5" /> Take the next step
-              </div>
-              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">Your learning journey starts with one clear concept.</h2>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-white/70 sm:text-base">Explore programmes, learn about CME, or review scholarship information to find the next step that works for you.</p>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:flex-col">
-              <Link to="/programs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#E8C66D] px-6 py-3 text-sm font-extrabold text-[#10264A] transition hover:bg-[#F3D98E]">
-                Explore programmes <ArrowRight className="h-4 w-4" />
+
+            <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+              <Link
+                to="/contact"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#D09515] px-6 text-sm font-bold text-[#061F48] transition-colors hover:bg-white"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Submit Enquiry
               </Link>
-              <Link to="/scholarship" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-white/10">
-                Scholarship information
+              <Link
+                to="/scholarship"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/25 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10"
+              >
+                Scholarship Check
               </Link>
             </div>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

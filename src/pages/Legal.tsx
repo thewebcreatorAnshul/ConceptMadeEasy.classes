@@ -38,6 +38,8 @@ import {
 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
+import CredentialsSection from '../components/CredentialsSection';
+import PageMeta from '../components/PageMeta';
 import { defaultPolicies } from '../data/defaultPolicies';
 
 // Define Policy structure
@@ -254,21 +256,29 @@ export default function Legal() {
   };
 
   return (
-    <div id="legal-container" className="space-y-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div id="legal-container" className="bg-[#F8F5ED] text-[#061F48] dark:bg-[#06142B] dark:text-white pb-20">
+      <PageMeta
+        title="Policies & Legal Compliance"
+        description="Official terms, privacy policy, refund guidelines, batch transfer rules, and grievance redressal information for Concept Made Easy Classes."
+      />
       
-      {/* Dynamic Hero Title Section */}
-      <div id="legal-hero-header" className="text-center max-w-3xl mx-auto space-y-4">
-        <div id="legal-badge-wrapper" className="inline-flex items-center space-x-2 bg-[#D09515]/10 border border-[#D09515]/35 px-3 py-1 rounded-full">
-          <ShieldCheck id="legal-shield-icon" className="h-4 w-4 text-[#D09515]" />
-          <span id="legal-badge-text" className="text-[10px] font-black uppercase tracking-widest text-[#061F48]">Legal Compliance Panel</span>
+      {/* Header Section */}
+      <div id="legal-hero-header" className="border-b border-[#061F48]/8 bg-white dark:border-white/10 dark:bg-[#081A38] py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div id="legal-badge-wrapper" className="inline-flex items-center space-x-2 bg-[#F7EED3] border border-[#D09515]/30 px-3 py-1 rounded-full dark:bg-[#D09515]/15">
+            <ShieldCheck id="legal-shield-icon" className="h-3.5 w-3.5 text-[#9A6B0C] dark:text-[#ECC76A]" />
+            <span id="legal-badge-text" className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8F650D] dark:text-[#ECC76A]">Policies &amp; Compliance</span>
+          </div>
+          <h1 id="legal-main-title" className="mt-3 font-['Space_Grotesk'] text-3xl sm:text-5xl font-bold text-[#061F48] dark:text-white tracking-[-0.03em] leading-tight">
+            CME Central Policy Center
+          </h1>
+          <p id="legal-main-desc" className="mt-4 max-w-2xl text-sm sm:text-base text-[#526075] dark:text-slate-300 leading-relaxed">
+            Read, search, and print the official terms, fee schedules, transfer policies, privacy rules, and grievance redressal guidelines for Concept Made Easy Classes (CME).
+          </p>
         </div>
-        <h1 id="legal-main-title" className="text-3xl md:text-5xl font-black text-[#061F48] tracking-tight leading-tight">
-          CME Central Policy Center
-        </h1>
-        <p id="legal-main-desc" className="text-xs sm:text-sm text-[#061F48]/75 font-semibold leading-relaxed">
-          Read, search, and export the official binding legal agreements, fee schedules, slot transfer policies, data codes, and regulatory compliances for Concept Made Easy (CME).
-        </p>
-      </div>      {/* MOBILE SIDEBAR CONTROLLER (lg:hidden) */}
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">      {/* MOBILE SIDEBAR CONTROLLER (lg:hidden) */}
       <div id="legal-mobile-bar" className="lg:hidden no-print sticky top-16 z-30 bg-white border border-[#061F48]/10 p-3 rounded-2xl shadow-md flex items-center justify-between gap-3">
         <div className="flex items-center space-x-2.5 min-w-0">
           <div className="p-2 bg-[#F8F5ED] text-[#D09515] rounded-xl border border-[#061F48]/5">
@@ -384,19 +394,19 @@ export default function Legal() {
                                     contentArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                   }
                                 }}
-                                className={`relative w-full flex items-start space-x-2.5 px-3 py-2 rounded-xl text-left text-[11px] font-extrabold transition-colors duration-200 ${
+                                className={`relative isolate overflow-hidden w-full flex items-start space-x-2.5 px-3 py-2 rounded-xl text-left text-[11px] font-extrabold transition-colors duration-200 ${
                                   isActive ? 'text-white' : 'text-[#061F48]/80 hover:bg-[#F8F5ED]/60 hover:text-[#061F48]'
                                 }`}
                               >
                                 {isActive && (
                                   <motion.div
                                     layoutId="active-mobile-policy-bg"
-                                    className="absolute inset-0 bg-[#061F48] rounded-xl -z-10 shadow-sm"
+                                    className="absolute inset-0 bg-[#061F48] rounded-xl z-0 shadow-sm"
                                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                                   />
                                 )}
-                                <PolicyIcon className={`h-4 w-4 shrink-0 mt-0.5 transition-colors duration-200 ${isActive ? 'text-[#D09515]' : 'text-[#061F48]/40'}`} />
-                                <div className="leading-tight min-w-0">
+                                <PolicyIcon className={`relative z-10 h-4 w-4 shrink-0 mt-0.5 transition-colors duration-200 ${isActive ? 'text-[#D09515]' : 'text-[#061F48]/40'}`} />
+                                <div className="relative z-10 leading-tight min-w-0">
                                   <span className="block truncate">{policy.title}</span>
                                   <span className="block text-[8.5px] font-normal opacity-70 truncate">
                                     {policy.summary}
@@ -483,17 +493,17 @@ export default function Legal() {
                           id={`tab-btn-${policy.id}`}
                           key={policy.id}
                           onClick={() => setActiveTab(policy.id)}
-                          className={`relative w-full flex items-start space-x-2.5 px-3 py-2.5 rounded-xl text-left text-[11px] font-extrabold transition-colors duration-200 ${isActive ? 'text-white shadow-sm' : 'text-[#061F48]/80 hover:bg-[#F8F5ED]/60 hover:text-[#061F48]'}`}
+                          className={`relative isolate overflow-hidden w-full flex items-start space-x-2.5 px-3 py-2.5 rounded-xl text-left text-[11px] font-extrabold transition-colors duration-200 ${isActive ? 'text-white shadow-sm' : 'text-[#061F48]/80 hover:bg-[#F8F5ED]/60 hover:text-[#061F48]'}`}
                         >
                           {isActive && (
                             <motion.div
                               layoutId="active-policy-bg"
-                              className="absolute inset-0 bg-[#061F48] rounded-xl -z-10 shadow-md"
+                              className="absolute inset-0 bg-[#061F48] rounded-xl z-0 shadow-md"
                               transition={{ type: "spring", stiffness: 380, damping: 32 }}
                             />
                           )}
-                          <PolicyIcon className={`h-4 w-4 shrink-0 mt-0.5 transition-colors duration-200 ${isActive ? 'text-[#D09515]' : 'text-[#061F48]/40'}`} />
-                          <div className="leading-tight z-10">
+                          <PolicyIcon className={`relative z-10 h-4 w-4 shrink-0 mt-0.5 transition-colors duration-200 ${isActive ? 'text-[#D09515]' : 'text-[#061F48]/40'}`} />
+                          <div className="relative z-10 leading-tight">
                             <span>{policy.title}</span>
                             <span className="block text-[9px] font-normal opacity-70 truncate max-w-[200px]">
                               {policy.summary}
@@ -515,10 +525,11 @@ export default function Legal() {
             )}
           </div>
 
-          <div id="legal-sidebar-compliance-card" className="bg-[#F8F5ED] border border-[#D09515]/25 p-4 rounded-2xl text-center space-y-1 shadow-sm">
-            <span id="legal-compliance-lock" className="text-[9px] font-black text-[#D09515] uppercase tracking-wider block">🔒 Standard Regulatory Filing</span>
-            <p id="legal-compliance-desc" className="text-[9.5px] text-[#061F48]/75 font-semibold leading-normal">
-              These policies comply with the Indian Contract Act, 1872, the Information Technology Act, 2000, and Consumer Protection (E-Commerce) Rules, 2020.
+          {/* Note: keep dark mode crisp on wrapper */}
+          <div id="legal-sidebar-compliance-card" className="bg-white dark:bg-[#0B2042] border border-[#061F48]/10 dark:border-white/10 p-4 rounded-2xl text-center space-y-1 shadow-sm">
+            <span id="legal-compliance-lock" className="text-[9px] font-black text-[#9A6B0C] dark:text-[#ECC76A] uppercase tracking-wider block">Standard Regulatory Filing</span>
+            <p id="legal-compliance-desc" className="text-[10px] text-[#526075] dark:text-slate-300 font-medium leading-normal">
+              These policies are framed with reference to the Indian Contract Act, 1872, the Information Technology Act, 2000, and Consumer Protection (E-Commerce) Rules, 2020.
             </p>
           </div>
         </div>
@@ -526,7 +537,7 @@ export default function Legal() {
         {/* RIGHT COLUMN: Interactive Document Display Panel */}
         <div 
           id="printable-policy-area" 
-          className="lg:col-span-8 bg-white border border-[#061F48]/10 rounded-[2rem] p-6 md:p-8 shadow-xl min-h-[500px] relative"
+          className="lg:col-span-8 bg-white text-[#061F48] border border-[#061F48]/10 rounded-3xl p-6 md:p-8 shadow-sm min-h-[500px] relative"
         >
           {/* Custom Print Stylesheet */}
           <style dangerouslySetInnerHTML={{ __html: `
@@ -877,7 +888,7 @@ export default function Legal() {
                             required
                             value={ticketData.name}
                             onChange={(e) => setTicketData({...ticketData, name: e.target.value})}
-                            placeholder="Aarav Mehta"
+                            placeholder="Full name"
                             className="w-full p-2.5 bg-white border border-[#061F48]/10 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none focus:ring-1 focus:ring-[#D09515]"
                           />
                         </div>
@@ -889,7 +900,7 @@ export default function Legal() {
                             required
                             value={ticketData.email}
                             onChange={(e) => setTicketData({...ticketData, email: e.target.value})}
-                            placeholder="aarav@gmail.com"
+                            placeholder="you@example.com"
                             className="w-full p-2.5 bg-white border border-[#061F48]/10 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none focus:ring-1 focus:ring-[#D09515]"
                           />
                         </div>
@@ -973,7 +984,7 @@ export default function Legal() {
               <div className="space-y-0.5">
                 <span className="text-[9px] font-black uppercase text-[#061F48] block">Legal Document Notice</span>
                 <p className="text-[9px] text-[#061F48]/80 font-semibold leading-relaxed">
-                  This document is an electronic record published in accordance with the provisions of Rule 3(1) of the Information Technology (Intermediaries Guidelines) Rules, 2011. Proceeding with active payments, digital verify uploads, or test registrations constitutes your electronic signature and consensus.
+                  This document is an electronic record published in accordance with the provisions of Rule 3(1) of the Information Technology (Intermediaries Guidelines) Rules, 2011. Proceeding with fee payments, document uploads, or course registrations constitutes your acceptance of these policies.
                 </p>
               </div>
             </div>
@@ -981,6 +992,11 @@ export default function Legal() {
           </motion.div>
 
         </div>
+
+      </div>
+
+        {/* Compliance Summary */}
+        <CredentialsSection variant="compact" className="mt-8" />
 
       </div>
 

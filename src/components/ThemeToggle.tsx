@@ -9,7 +9,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="relative flex items-center justify-center p-2 rounded-full border bg-white border-[#061F48]/10 hover:border-[#D09515]/40 dark:bg-[#061F48] dark:border-white/10 dark:hover:border-[#D09515]/40 text-[#061F48] dark:text-[#F8F5ED] shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer outline-none select-none overflow-hidden group"
+      className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#061F48]/10 bg-white text-[#061F48] transition-colors hover:border-[#D09515]/50 dark:border-white/10 dark:bg-[#0B2042] dark:text-[#F8F5ED] dark:hover:border-[#D09515]/50 cursor-pointer outline-none select-none overflow-hidden group"
       title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Late-night Study Mode (Dark)'}
       aria-label="Toggle Theme"
     >

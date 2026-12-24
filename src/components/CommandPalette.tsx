@@ -81,8 +81,8 @@ export default function CommandPalette() {
     },
     {
       id: 'about',
-      title: 'About Concept Made Easy & Faculty',
-      description: 'Learn about our rigorous core concepts, system blueprints, and teachers.',
+      title: 'About Concept Made Easy & Team',
+      description: 'Learn about our teaching approach, leadership, team, partners, and credentials status.',
       path: '/about',
       category: 'pages',
       icon: HelpCircle,

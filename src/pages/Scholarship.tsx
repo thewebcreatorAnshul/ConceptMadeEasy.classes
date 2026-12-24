@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Award, CheckCircle2, HelpCircle, Lock, Sparkles } from 'lucide-react';
 import { ScholarshipSubmission } from '../types';
 import { db, doc, setDoc } from '../lib/firebase';
-import { 
-  Award, 
-  Sparkles, 
-  ArrowRight, 
-  ShieldCheck, 
-  CheckCircle,
-  HelpCircle
-} from 'lucide-react';
+import PageMeta from '../components/PageMeta';
 
 export default function Scholarship() {
   const navigate = useNavigate();
   const [scholarshipFormSubmitted, setScholarshipFormSubmitted] = useState(false);
   const [isCalculatingScholarship, setIsCalculatingScholarship] = useState(false);
   const [estimatedScholarship, setEstimatedScholarship] = useState(20);
+  const [formError, setFormError] = useState('');
+
   const [scholarshipForm, setScholarshipForm] = useState({
     studentName: '',
     parentName: '',
@@ -24,44 +20,42 @@ export default function Scholarship() {
     studentClass: '10',
     schoolName: '',
     board: 'CBSE',
-    previousScore: '90-95', // percentage range: 'above-95', '90-95', '80-90', '70-80', 'below-70'
-    familyIncome: '3-6', // annual family income in Lakhs: 'below-3', '3-6', '6-12', 'above-12'
+    previousScore: '90-95',
+    familyIncome: '3-6',
     courseOfInterest: 'Classes 6 to 10 (Subject-wise)',
-    achievements: '' // Olympiad/NTSE, Sports, etc.
+    achievements: '',
   });
 
   const calculateScholarshipValue = (formData: typeof scholarshipForm) => {
-    let scoreBase = 20; // baseline 20%
+    let scoreBase = 15;
     if (formData.previousScore === 'above-95') scoreBase = 35;
     else if (formData.previousScore === '90-95') scoreBase = 30;
     else if (formData.previousScore === '80-90') scoreBase = 25;
     else if (formData.previousScore === '70-80') scoreBase = 20;
-    else scoreBase = 15;
 
     let incomeAdd = 0;
-    if (formData.familyIncome === 'below-3') incomeAdd = 15; // need-based
+    if (formData.familyIncome === 'below-3') incomeAdd = 15;
     else if (formData.familyIncome === '3-6') incomeAdd = 10;
     else if (formData.familyIncome === '6-12') incomeAdd = 5;
 
-    let achievementAdd = 0;
-    if ((formData.achievements || '').trim().length > 0) {
-      achievementAdd = 5;
-    }
-
-    const total = scoreBase + incomeAdd + achievementAdd;
-    // Max cap is 50%
-    return Math.min(total, 50);
+    const achievementAdd = formData.achievements.trim().length > 0 ? 5 : 0;
+    return Math.min(scoreBase + incomeAdd + achievementAdd, 50);
   };
 
   const handleScholarshipSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!scholarshipForm.studentName.trim() || !scholarshipForm.phone.trim() || !scholarshipForm.parentName.trim()) {
-      alert("Please fill in Student Name, Parent/Guardian Name, and Phone Number.");
+    setFormError('');
+
+    if (
+      !scholarshipForm.studentName.trim() ||
+      !scholarshipForm.parentName.trim() ||
+      !scholarshipForm.phone.trim()
+    ) {
+      setFormError('Please enter the student name, parent/guardian name, and phone number.');
       return;
     }
-    
+
     setIsCalculatingScholarship(true);
-    // Simulate high-quality professional computation
     setTimeout(async () => {
       const result = calculateScholarshipValue(scholarshipForm);
       setEstimatedScholarship(result);
@@ -70,26 +64,26 @@ export default function Scholarship() {
       const schId = 'sch_' + Math.random().toString(36).substr(2, 9);
       const submission: ScholarshipSubmission = {
         id: schId,
-        studentName: scholarshipForm.studentName,
-        parentName: scholarshipForm.parentName,
-        phone: scholarshipForm.phone,
-        email: scholarshipForm.email,
+        studentName: scholarshipForm.studentName.trim(),
+        parentName: scholarshipForm.parentName.trim(),
+        phone: scholarshipForm.phone.trim(),
+        email: scholarshipForm.email.trim(),
         studentClass: scholarshipForm.studentClass,
-        schoolName: scholarshipForm.schoolName,
+        schoolName: scholarshipForm.schoolName.trim(),
         board: scholarshipForm.board,
         previousScore: scholarshipForm.previousScore,
         familyIncome: scholarshipForm.familyIncome,
         courseOfInterest: scholarshipForm.courseOfInterest,
-        achievements: scholarshipForm.achievements,
+        achievements: scholarshipForm.achievements.trim(),
         calculatedConcession: result,
         submittedAt: new Date().toISOString(),
-        status: 'Pending'
+        status: 'Pending',
       };
 
       try {
         await setDoc(doc(db, 'scholarships', schId), submission);
       } catch (err) {
-        console.error("Error storing scholarship in Firestore:", err);
+        console.error('Error storing scholarship in Firestore:', err);
       }
 
       try {
@@ -98,11 +92,11 @@ export default function Scholarship() {
         list.unshift(submission);
         localStorage.setItem('cme_scholarships', JSON.stringify(list));
       } catch (err) {
-        console.error("Error storing scholarship submission locally:", err);
+        console.error('Error storing scholarship submission locally:', err);
       }
 
       setScholarshipFormSubmitted(true);
-    }, 1500);
+    }, 900);
   };
 
   const resetScholarshipForm = () => {
@@ -117,235 +111,305 @@ export default function Scholarship() {
       previousScore: '90-95',
       familyIncome: '3-6',
       courseOfInterest: 'Classes 6 to 10 (Subject-wise)',
-      achievements: ''
+      achievements: '',
     });
+    setFormError('');
     setScholarshipFormSubmitted(false);
   };
 
   const claimSeat = () => {
-    // Navigate to contact and pre-fill details
-    const encodedCourse = encodeURIComponent(scholarshipForm.courseOfInterest);
-    const query = `?course=${encodedCourse}&scholarship=${estimatedScholarship}&student=${encodeURIComponent(scholarshipForm.studentName)}&phone=${encodeURIComponent(scholarshipForm.phone)}`;
+    const query = `?course=${encodeURIComponent(scholarshipForm.courseOfInterest)}&scholarship=${estimatedScholarship}&student=${encodeURIComponent(scholarshipForm.studentName)}&phone=${encodeURIComponent(scholarshipForm.phone)}`;
     navigate(`/contact${query}`);
   };
 
+  const inputClass =
+    'w-full rounded-xl border border-[#061F48]/12 bg-[#FAF8F2] px-3.5 py-2.5 text-xs font-medium text-[#061F48] transition-colors focus:border-[#D09515] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#071834] dark:text-white dark:focus:bg-[#0B2042]';
+  const labelClass =
+    'block text-[11px] font-bold uppercase tracking-wider text-[#334155] dark:text-slate-300';
+
   return (
-    <div className="space-y-12 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-      
-      {/* Header Banner */}
-      <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-xs font-extrabold uppercase text-[#D09515] tracking-[0.25em] block">Interactive Assessment</span>
-        <h1 className="text-3xl md:text-5xl font-black text-[#061F48] tracking-tight leading-tight">
-          Educational Scholarship Concessions
-        </h1>
-        <p className="text-xs sm:text-sm text-[#061F48]/75 font-semibold leading-relaxed">
-          Estimate your provisional discount instantly. We actively match academic merit, talent records, and socio-economic requirements to grant tuition fee allowances up to <strong>50% off</strong>.
-        </p>
-      </div>
+    <div className="bg-[#F8F5ED] text-[#061F48] dark:bg-[#06142B] dark:text-white">
+      <PageMeta
+        title="Scholarship Concession Estimator"
+        description="Calculate a provisional CME tuition fee concession based on academic performance, family income bracket, and achievements (capped at 50%)."
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        
-        {/* Left Information column */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-          <div className="bg-[#061F48] text-white p-8 rounded-3xl space-y-6 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#D09515] opacity-[0.06] rounded-full blur-xl pointer-events-none"></div>
-            <span className="text-[10px] font-black uppercase text-[#D09515] tracking-widest block">HOW WE COMPUTE GRANTS</span>
-            <h3 className="text-xl font-bold leading-snug">Fair & Transparent Merit Allocations</h3>
-            
-            <div className="space-y-4 text-xs font-semibold">
-              <div className="flex items-start space-x-3">
-                <CheckCircle className="h-5 w-5 text-[#D09515] shrink-0" />
+      {/* HEADER */}
+      <section className="border-b border-[#061F48]/8 bg-white dark:border-white/10 dark:bg-[#081A38]">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
+            Scholarship &amp; Fee Support
+          </p>
+          <h1 className="mt-2 font-['Space_Grotesk'] text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
+            Provisional Scholarship Estimator
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#526075] dark:text-slate-300 sm:text-base">
+            Enter your academic profile to view an estimated fee concession of up to <strong>50%</strong>. Final eligibility is verified against supporting mark sheets during counselling.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:px-8">
+        {/* LEFT INFO COLUMN */}
+        <div className="space-y-5 lg:col-span-5 lg:sticky lg:top-24">
+          <div className="rounded-2xl bg-[#061F48] p-7 text-white shadow-lg">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#ECC76A]">
+              How Estimates Are Calculated
+            </p>
+            <h2 className="mt-2 font-['Space_Grotesk'] text-xl font-bold">
+              Clear merit &amp; need-based criteria
+            </h2>
+
+            <ul className="mt-6 space-y-4 text-xs">
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#ECC76A]" />
                 <div>
-                  <h4 className="font-bold text-[#D09515]">Academic Base Score (Up to 35%)</h4>
-                  <p className="text-white/80 mt-0.5">Calculated from your previous term marks or final board grade points.</p>
+                  <h3 className="font-bold text-white">Academic Performance (15%–35%)</h3>
+                  <p className="mt-0.5 leading-relaxed text-white/75">
+                    Based on the student’s previous term or board exam percentage.
+                  </p>
                 </div>
-              </div>
-
-              <div className="flex items-start space-x-3">
-                <CheckCircle className="h-5 w-5 text-[#D09515] shrink-0" />
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#ECC76A]" />
                 <div>
-                  <h4 className="font-bold text-[#D09515]">Social Need Assistance (Up to 15%)</h4>
-                  <p className="text-white/80 mt-0.5">Targeted tuition concession brackets for low-to-middle income families.</p>
+                  <h3 className="font-bold text-white">Family Income Support (Up to 15%)</h3>
+                  <p className="mt-0.5 leading-relaxed text-white/75">
+                    Additional consideration for low- to middle-income households.
+                  </p>
                 </div>
-              </div>
-
-              <div className="flex items-start space-x-3">
-                <CheckCircle className="h-5 w-5 text-[#D09515] shrink-0" />
+              </li>
+              <li className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#ECC76A]" />
                 <div>
-                  <h4 className="font-bold text-[#D09515]">Talent / Sports Bonus (Flat 5%)</h4>
-                  <p className="text-white/80 mt-0.5">Additional reward for Olympiads, national talent search, or division athletic feats.</p>
+                  <h3 className="font-bold text-white">Co-Curricular Bonus (Flat 5%)</h3>
+                  <p className="mt-0.5 leading-relaxed text-white/75">
+                    Applied when documented Olympiad, NTSE, or sports achievements are listed.
+                  </p>
                 </div>
-              </div>
-            </div>
+              </li>
+            </ul>
 
-            <p className="text-[10px] text-white/60 border-t border-white/10 pt-4 leading-relaxed font-semibold">
-              * Note: The absolute maximum ceiling for cumulative scholarship concessions is capped strictly at 50% of tuition fees to maintain operations.
+            <p className="mt-6 border-t border-white/12 pt-4 text-[11px] leading-relaxed text-white/65">
+              Cumulative provisional concessions are capped at 50% of tuition fees.
             </p>
           </div>
 
-          <div className="bg-white border border-[#061F48]/10 p-6 rounded-2xl space-y-3">
-            <div className="flex items-center space-x-2 text-[#061F48] font-bold text-xs">
-              <HelpCircle className="h-4 w-4 text-[#D09515]" />
-              <span>Is this an official scholarship?</span>
+          <div className="rounded-2xl border border-[#061F48]/10 bg-white p-6 dark:border-white/10 dark:bg-[#0B2042]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#061F48] dark:text-white">
+              <HelpCircle className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+              <span>Is this estimate a final award?</span>
             </div>
-            <p className="text-[11px] text-[#061F48]/70 leading-relaxed font-semibold">
-              This simulator calculates a <strong>provisional grant estimate</strong> based on standard internal matrix boards. To verify and lock in your scholarship discount rate, you must upload your past year mark sheets on the Contact Page or share them directly with Gauri Gupta during counseling.
+            <p className="mt-2 text-xs leading-relaxed text-[#526075] dark:text-slate-300">
+              No—this tool provides a <strong>provisional estimate</strong>. To confirm your concession rate, share previous year mark sheets during your counselling call with CME administration.
             </p>
           </div>
         </div>
 
-        {/* Right Simulator Form or Certificate output */}
-        <div className="lg:col-span-7 bg-white border border-[#061F48]/10 p-8 rounded-[2.5rem] shadow-xl">
-          
+        {/* RIGHT FORM / RESULT */}
+        <div className="rounded-3xl border border-[#061F48]/10 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0B2042] sm:p-8 lg:col-span-7">
           {!scholarshipFormSubmitted ? (
-            <form onSubmit={handleScholarshipSubmit} className="space-y-6">
-              
-              <div className="border-b border-[#061F48]/10 pb-4 mb-2">
-                <h3 className="text-lg font-bold text-[#061F48]">Admission Profile Entry</h3>
-                <p className="text-xs text-[#061F48]/60 font-semibold mt-0.5">Please provide exact details below to generate a valid estimate.</p>
+            <form onSubmit={handleScholarshipSubmit} noValidate className="space-y-5">
+              <div className="border-b border-[#061F48]/10 pb-4 dark:border-white/10">
+                <h2 className="font-['Space_Grotesk'] text-lg font-bold">Student Profile</h2>
+                <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
+                  Fields marked with * are required.
+                </p>
               </div>
 
-              {/* Personal details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {formError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{formError}</span>
+                </div>
+              )}
+
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Student Full Name *</label>
+                  <label htmlFor="sch-student-name" className={labelClass}>
+                    Student Full Name *
+                  </label>
                   <input
+                    id="sch-student-name"
                     type="text"
                     required
-                    placeholder="Enter student's name"
+                    placeholder="Enter student’s full name"
                     value={scholarshipForm.studentName}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, studentName: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, studentName: e.target.value })
+                    }
+                    className={inputClass}
                   />
                 </div>
-
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Parent / Guardian Name *</label>
+                  <label htmlFor="sch-parent-name" className={labelClass}>
+                    Parent / Guardian Name *
+                  </label>
                   <input
+                    id="sch-parent-name"
                     type="text"
                     required
-                    placeholder="Parent/Guardian name"
+                    placeholder="Enter parent or guardian name"
                     value={scholarshipForm.parentName}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, parentName: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, parentName: e.target.value })
+                    }
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Phone Number *</label>
+                  <label htmlFor="sch-phone" className={labelClass}>
+                    Phone Number *
+                  </label>
                   <input
+                    id="sch-phone"
                     type="tel"
                     required
                     placeholder="10-digit mobile number"
                     value={scholarshipForm.phone}
                     onChange={(e) => setScholarshipForm({ ...scholarshipForm, phone: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none transition-colors"
+                    className={inputClass}
                   />
                 </div>
-
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Email Address</label>
+                  <label htmlFor="sch-email" className={labelClass}>
+                    Email Address
+                  </label>
                   <input
+                    id="sch-email"
                     type="email"
-                    placeholder="name@example.com (optional)"
+                    placeholder="Optional"
                     value={scholarshipForm.email}
                     onChange={(e) => setScholarshipForm({ ...scholarshipForm, email: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none transition-colors"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              {/* School and Class */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div className="grid gap-5 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Current Class *</label>
+                  <label htmlFor="sch-class" className={labelClass}>
+                    Current Class *
+                  </label>
                   <select
+                    id="sch-class"
                     value={scholarshipForm.studentClass}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, studentClass: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-bold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, studentClass: e.target.value })
+                    }
+                    className={inputClass}
                   >
-                    <option value="6">Class 6</option>
-                    <option value="7">Class 7</option>
-                    <option value="8">Class 8</option>
-                    <option value="9">Class 9</option>
-                    <option value="10">Class 10</option>
-                    <option value="11">Class 11</option>
-                    <option value="12">Class 12</option>
+                    {['6', '7', '8', '9', '10', '11', '12'].map((c) => (
+                      <option key={c} value={c}>
+                        Class {c}
+                      </option>
+                    ))}
                   </select>
                 </div>
-
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">School Name & Location</label>
+                  <label htmlFor="sch-school" className={labelClass}>
+                    School Name &amp; City
+                  </label>
                   <input
+                    id="sch-school"
                     type="text"
-                    placeholder="School name & city"
+                    placeholder="Optional"
                     value={scholarshipForm.schoolName}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, schoolName: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-semibold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, schoolName: e.target.value })
+                    }
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              {/* Board, Performance & Income */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Target Board *</label>
+                  <label htmlFor="sch-board" className={labelClass}>
+                    Board *
+                  </label>
                   <select
+                    id="sch-board"
                     value={scholarshipForm.board}
                     onChange={(e) => setScholarshipForm({ ...scholarshipForm, board: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-bold text-[#061F48] focus:outline-none transition-colors"
+                    className={inputClass}
                   >
-                    <option value="CBSE">CBSE Board (Central)</option>
-                    <option value="State Board">State Board (CG, UP, Karnataka, etc.)</option>
-                    <option value="ICSE/ISC">ICSE / ISC Board</option>
+                    <option value="CBSE">CBSE</option>
+                    <option value="State Board">State Board</option>
+                    <option value="ICSE/ISC">ICSE / ISC</option>
                   </select>
                 </div>
-
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Previous Class Marks / Grade *</label>
+                  <label htmlFor="sch-score" className={labelClass}>
+                    Previous Class Score *
+                  </label>
                   <select
+                    id="sch-score"
                     value={scholarshipForm.previousScore}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, previousScore: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-bold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, previousScore: e.target.value })
+                    }
+                    className={inputClass}
                   >
-                    <option value="above-95">Above 95% Marks / Grade A+</option>
-                    <option value="90-95">90% - 95% Marks / Grade A</option>
-                    <option value="80-90">80% - 90% Marks / Grade B</option>
-                    <option value="70-80">70% - 80% Marks / Grade C</option>
-                    <option value="below-70">Below 70% Marks</option>
+                    <option value="above-95">Above 95%</option>
+                    <option value="90-95">90% – 95%</option>
+                    <option value="80-90">80% – 90%</option>
+                    <option value="70-80">70% – 80%</option>
+                    <option value="below-70">Below 70%</option>
                   </select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Annual Family Income *</label>
+                  <label htmlFor="sch-income" className={labelClass}>
+                    Annual Family Income *
+                  </label>
                   <select
+                    id="sch-income"
                     value={scholarshipForm.familyIncome}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, familyIncome: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-bold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, familyIncome: e.target.value })
+                    }
+                    className={inputClass}
                   >
-                    <option value="below-3">Below ₹3 Lakhs (Max need-based assistance)</option>
-                    <option value="3-6">₹3 Lakhs - ₹6 Lakhs</option>
-                    <option value="6-12">₹6 Lakhs - ₹12 Lakhs</option>
+                    <option value="below-3">Below ₹3 Lakhs</option>
+                    <option value="3-6">₹3 Lakhs – ₹6 Lakhs</option>
+                    <option value="6-12">₹6 Lakhs – ₹12 Lakhs</option>
                     <option value="above-12">Above ₹12 Lakhs</option>
                   </select>
                 </div>
-
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-[#061F48] uppercase block">Course of Interest *</label>
+                  <label htmlFor="sch-course" className={labelClass}>
+                    Program of Interest *
+                  </label>
                   <select
+                    id="sch-course"
                     value={scholarshipForm.courseOfInterest}
-                    onChange={(e) => setScholarshipForm({ ...scholarshipForm, courseOfInterest: e.target.value })}
-                    className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-bold text-[#061F48] focus:outline-none transition-colors"
+                    onChange={(e) =>
+                      setScholarshipForm({ ...scholarshipForm, courseOfInterest: e.target.value })
+                    }
+                    className={inputClass}
                   >
-                    <option value="Classes 6 to 10 (Subject-wise)">Classes 6 to 10 (Subject-wise) - ₹1,499/subject</option>
-                    <option value="Classes 11 & 12 (Per Subject)">Classes 11 & 12 (Per Subject) - ₹3,499/subject</option>
-                    <option value="JEE & NEET Preparation">JEE & NEET Preparation</option>
-                    <option value="CBSE Board Exam Class 10 Test Series">CBSE Board Exam Class 10 Test Series</option>
-                    <option value="State Board Exam Class 12 Test Series">State Board Exam Class 12 Test Series</option>
+                    <option value="Classes 6 to 10 (Subject-wise)">
+                      Classes 6 to 10 (Subject-wise) — ₹1,499/mo
+                    </option>
+                    <option value="Classes 11 & 12 (Per Subject)">
+                      Classes 11 &amp; 12 (Per Subject) — ₹3,499/mo
+                    </option>
+                    <option value="JEE & NEET Preparation">JEE &amp; NEET Preparation</option>
+                    <option value="CBSE Board Exam Class 10 Test Series">
+                      CBSE Board Exam Class 10 Test Series
+                    </option>
+                    <option value="State Board Exam Class 12 Test Series">
+                      State Board Exam Class 12 Test Series
+                    </option>
                     <option value="JEE Test Series">JEE Test Series</option>
                     <option value="NEET Test Series">NEET Test Series</option>
                   </select>
@@ -353,155 +417,150 @@ export default function Scholarship() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-[#061F48] uppercase block">Co-Curricular / Talent Achievements</label>
+                <label htmlFor="sch-achievements" className={labelClass}>
+                  Academic / Sports Achievements
+                </label>
                 <textarea
-                  value={scholarshipForm.achievements}
-                  onChange={(e) => setScholarshipForm({ ...scholarshipForm, achievements: e.target.value })}
-                  placeholder="E.g. School Topper, Olympiad ranks, NTSE achievements, state sports merit, or none"
+                  id="sch-achievements"
                   rows={2}
-                  className="w-full bg-[#F8F5ED] border border-[#061F48]/10 focus:border-[#D09515] px-3 py-2.5 rounded-xl text-xs font-medium text-[#061F48] focus:outline-none transition-colors resize-none"
+                  value={scholarshipForm.achievements}
+                  onChange={(e) =>
+                    setScholarshipForm({ ...scholarshipForm, achievements: e.target.value })
+                  }
+                  placeholder="Optional: Olympiads, NTSE, school awards, or sports distinctions"
+                  className={`${inputClass} resize-none`}
                 />
               </div>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isCalculatingScholarship}
-                  className="w-full bg-[#061F48] text-white hover:bg-[#D09515] py-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-colors shadow-md hover:shadow-lg flex items-center justify-center space-x-2 disabled:opacity-85"
-                >
-                  {isCalculatingScholarship ? (
-                    <>
-                      <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      <span>Analyzing Performance Profile...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4 text-[#D09515]" />
-                      <span>Calculate My Estimated Scholarship</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
+              <button
+                type="submit"
+                disabled={isCalculatingScholarship}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#061F48] text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#0D326D] disabled:opacity-70 dark:bg-[#D09515] dark:text-[#061F48] cursor-pointer"
+              >
+                <Sparkles className="h-4 w-4" />
+                {isCalculatingScholarship ? 'Calculating estimate...' : 'Calculate Estimated Concession'}
+              </button>
             </form>
           ) : (
-            <div className="text-center space-y-6 animate-fade-in">
-              <div className="inline-flex h-14 w-14 bg-emerald-100 rounded-full items-center justify-center text-emerald-600">
+            <div className="space-y-6 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                 <Award className="h-7 w-7" />
               </div>
-              <div className="space-y-1">
-                <h4 className="text-xl md:text-2xl font-bold text-[#061F48]">
-                  Scholarship Assessment Complete!
-                </h4>
-                <p className="text-xs text-[#061F48]/70 font-semibold">
-                  Here is your estimated grant certificate based on the admission matrix.
+              <div>
+                <h2 className="font-['Space_Grotesk'] text-2xl font-bold">
+                  Provisional Estimate Ready
+                </h2>
+                <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
+                  Subject to mark-sheet verification during counselling.
                 </p>
               </div>
 
-              {/* Certificate Box */}
-              <div className="relative bg-[#F8F5ED] border-2 border-dashed border-[#D09515] p-6 md:p-8 rounded-[2rem] max-w-xl mx-auto space-y-6 text-left shadow-md">
-                
-                {/* Stamp */}
-                <div className="absolute top-4 right-4 h-12 w-12 border-2 border-[#D09515] rounded-full flex items-center justify-center text-[#D09515] rotate-12 opacity-80">
-                  <span className="text-[8px] font-black tracking-tighter text-center uppercase leading-none">APPROVED<br />2026</span>
+              <div className="mx-auto max-w-xl rounded-2xl border-2 border-dashed border-[#D09515]/60 bg-[#FAF8F2] p-6 text-left dark:bg-[#071834] sm:p-7">
+                <div className="border-b border-[#061F48]/10 pb-4 text-center dark:border-white/10">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#061F48] dark:text-white">
+                    Concept Made Easy Classes
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A6B0C] dark:text-[#ECC76A]">
+                    Provisional Fee Concession Estimate
+                  </p>
                 </div>
 
-                {/* Header */}
-                <div className="text-center pb-4 border-b border-[#061F48]/10">
-                  <span className="text-[10px] font-black tracking-[0.2em] text-[#061F48] uppercase block">CONCEPT MADE EASY CLASSES</span>
-                  <span className="text-[8px] font-bold text-[#D09515] uppercase tracking-widest block mt-0.5">ESTIMATED ADMISSION GRANT CERTIFICATE</span>
-                </div>
-
-                {/* Details */}
-                <div className="space-y-3 pt-2 text-xs text-[#061F48]">
-                  <p>This is to certify that <strong className="font-extrabold text-[#061F48] uppercase">{scholarshipForm.studentName}</strong> (Ward of {scholarshipForm.parentName}) studying in Class <strong className="font-extrabold">{scholarshipForm.studentClass}th</strong>, is provisionally eligible for an educational scholarship concession on the tuition fees of <strong className="font-extrabold">{scholarshipForm.courseOfInterest}</strong> program.</p>
-                  
-                  <div className="bg-white px-4 py-3.5 rounded-2xl border border-[#061F48]/5 flex items-center justify-between">
-                    <div>
-                      <span className="text-[8px] font-black text-[#061F48]/50 uppercase tracking-widest block leading-none">ESTIMATED GRANT</span>
-                      <span className="text-2xl font-black text-[#D09515]">{estimatedScholarship}% TUITION CONCESSION</span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[8px] font-black text-[#061F48]/50 uppercase tracking-widest block leading-none">VALID COHORT</span>
-                      <span className="text-xs font-extrabold text-[#061F48] uppercase">{scholarshipForm.board} Batch</span>
-                    </div>
-                  </div>
-
-                  {/* Breakdown */}
-                  <div className="text-[10px] bg-[#F8F5ED] p-3 rounded-xl space-y-1.5 border border-[#061F48]/5">
-                    <strong className="text-[#061F48] uppercase block tracking-wider font-extrabold">Grant Assessment Factors:</strong>
-                    <div className="flex justify-between">
-                      <span className="text-[#061F48]/70">Academic Score Concession ({scholarshipForm.previousScore === 'above-95' ? 'A+' : scholarshipForm.previousScore === '90-95' ? 'A' : 'B/C'} range):</span>
-                      <span className="font-bold text-[#061F48]">{scholarshipForm.previousScore === 'above-95' ? '35%' : scholarshipForm.previousScore === '90-95' ? '30%' : scholarshipForm.previousScore === '80-90' ? '25%' : scholarshipForm.previousScore === '70-80' ? '20%' : '15%'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#061F48]/70">Socio-Economic Need Allowance:</span>
-                      <span className="font-bold text-[#061F48]">+{scholarshipForm.familyIncome === 'below-3' ? '15%' : scholarshipForm.familyIncome === '3-6' ? '10%' : scholarshipForm.familyIncome === '6-12' ? '5%' : '0%'}</span>
-                    </div>
-                    {(scholarshipForm.achievements || '').trim().length > 0 && (
-                      <div className="flex justify-between">
-                        <span className="text-[#061F48]/70">Extra-Curricular / Talent Bonus:</span>
-                        <span className="font-bold text-[#061F48]">+5%</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between border-t border-[#061F48]/10 pt-1.5 font-bold text-[#061F48]">
-                      <span>Final Simulated Concession (Capped at 50% max):</span>
-                      <span className="text-[#D09515]">{estimatedScholarship}%</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sign-offs */}
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#061F48]/10 text-center text-[9px] font-bold text-[#061F48]/70">
-                  <div>
-                    <p className="font-serif italic text-xs text-[#061F48] font-bold">Pranjal Agrawal</p>
-                    <p className="uppercase tracking-widest mt-1 text-[7px] text-[#061F48]/50">FOUNDER & DIRECTOR</p>
-                  </div>
-                  <div>
-                    <p className="font-serif italic text-xs text-[#D09515] font-bold">Gauri Gupta</p>
-                    <p className="uppercase tracking-widest mt-1 text-[7px] text-[#061F48]/50">CHIEF EXECUTIVE OFFICER</p>
-                  </div>
-                </div>
-
-              </div>
-
-              <p className="text-xs text-[#061F48]/60 font-semibold max-w-lg mx-auto leading-relaxed">
-                Your concession rate is saved. Claim your scholarship seat now to book a live counseling session and lock in this fee rate.
-              </p>
-
-              <div className="bg-[#F8F5ED] border border-[#D09515]/35 p-4 rounded-2xl max-w-md mx-auto space-y-1 text-center shadow-sm">
-                <span className="text-[9px] font-black text-[#D09515] uppercase tracking-wider block">🔒 Secure Admin Portal Synchronization</span>
-                <p className="text-[10px] text-[#061F48]/80 font-bold leading-normal">
-                  This application has submitted successfully and is stored securely. To protect student privacy, it is visible <strong>only inside the private Admin Dashboard</strong>.
+                <p className="mt-5 text-xs leading-relaxed text-[#334155] dark:text-slate-200">
+                  <strong className="text-[#061F48] dark:text-white">
+                    {scholarshipForm.studentName}
+                  </strong>{' '}
+                  (parent/guardian: {scholarshipForm.parentName}), Class{' '}
+                  <strong>{scholarshipForm.studentClass}</strong> ({scholarshipForm.board}), is
+                  provisionally eligible to request the concession below on{' '}
+                  <strong>{scholarshipForm.courseOfInterest}</strong>.
                 </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#061F48]/10 bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#0B2042]">
+                  <div>
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                      Estimated Concession
+                    </span>
+                    <span className="font-['Space_Grotesk'] text-2xl font-bold text-[#9A6B0C] dark:text-[#ECC76A]">
+                      {estimatedScholarship}% off tuition
+                    </span>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                      Board
+                    </span>
+                    <span className="text-xs font-bold">{scholarshipForm.board}</span>
+                  </div>
+                </div>
+
+                <dl className="mt-4 space-y-1.5 text-[11px] text-[#526075] dark:text-slate-300">
+                  <div className="flex justify-between">
+                    <dt>Academic score factor</dt>
+                    <dd className="font-bold text-[#061F48] dark:text-white">
+                      {scholarshipForm.previousScore === 'above-95'
+                        ? '35%'
+                        : scholarshipForm.previousScore === '90-95'
+                        ? '30%'
+                        : scholarshipForm.previousScore === '80-90'
+                        ? '25%'
+                        : scholarshipForm.previousScore === '70-80'
+                        ? '20%'
+                        : '15%'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Family income consideration</dt>
+                    <dd className="font-bold text-[#061F48] dark:text-white">
+                      +
+                      {scholarshipForm.familyIncome === 'below-3'
+                        ? '15%'
+                        : scholarshipForm.familyIncome === '3-6'
+                        ? '10%'
+                        : scholarshipForm.familyIncome === '6-12'
+                        ? '5%'
+                        : '0%'}
+                    </dd>
+                  </div>
+                  {scholarshipForm.achievements.trim().length > 0 && (
+                    <div className="flex justify-between">
+                      <dt>Co-curricular / achievement bonus</dt>
+                      <dd className="font-bold text-[#061F48] dark:text-white">+5%</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t border-[#061F48]/10 pt-2 font-bold text-[#061F48] dark:border-white/10 dark:text-white">
+                    <dt>Total provisional estimate (max 50%)</dt>
+                    <dd className="text-[#9A6B0C] dark:text-[#ECC76A]">{estimatedScholarship}%</dd>
+                  </div>
+                </dl>
               </div>
 
-              <div className="flex flex-wrap justify-center gap-4 pt-2">
-                <button 
+              <div className="mx-auto flex max-w-md items-start gap-2 rounded-xl border border-[#061F48]/10 bg-[#FAF8F2] p-3.5 text-left text-[11px] text-[#526075] dark:border-white/10 dark:bg-[#071834] dark:text-slate-300">
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                <span>
+                  Your profile has been saved privately for review by CME administration and is not publicly visible.
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
                   onClick={resetScholarshipForm}
-                  className="text-xs font-bold text-[#061F48]/60 hover:text-[#061F48] uppercase tracking-wider transition-colors"
+                  className="rounded-xl border border-[#061F48]/15 px-5 py-3 text-xs font-bold text-[#334155] hover:border-[#061F48] dark:border-white/15 dark:text-slate-200 cursor-pointer"
                 >
-                  Reset & Try Another Profile
+                  Try Another Profile
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={claimSeat}
-                  className="bg-[#061F48] text-white hover:bg-[#D09515] px-8 py-3.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all shadow-md flex items-center gap-1"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#061F48] px-6 py-3 text-xs font-bold text-white hover:bg-[#0D326D] dark:bg-[#D09515] dark:text-[#061F48] cursor-pointer"
                 >
-                  <span>Claim My Concession Seat</span>
+                  <span>Proceed to Enquiry</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-
             </div>
           )}
-
         </div>
-
       </div>
-
     </div>
   );
 }

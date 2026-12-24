@@ -1,27 +1,33 @@
-﻿import React, { useState } from 'react';
-import { 
-  HashRouter as Router, 
-  Routes, 
-  Route, 
-  Link, 
+﻿import React, { useEffect, useRef, useState } from 'react';
+import {
+  HashRouter as Router,
+  Routes,
+  Route,
+  Link,
   NavLink,
-  Navigate
+  Navigate,
 } from 'react-router-dom';
-import { 
-  Menu, 
-  X, 
-  Sparkles, 
-  Mail, 
-  Phone, 
-  Clock, 
-  MapPin, 
-  Heart,
+import {
+  Menu,
+  X,
+  Mail,
+  Phone,
+  Clock,
   ChevronRight,
-  Search
+  ChevronDown,
+  Search,
+  GraduationCap,
+  Users,
+  ShieldCheck,
+  LogOut,
+  LogIn,
+  FileCheck2,
+  ArrowUpRight,
 } from 'lucide-react';
 
 import ScrollToTop from './components/ScrollToTop';
 import { CompactLogo } from './components/Logos';
+import { CME_CONTACT, CME_CREDENTIALS } from './data/credentials';
 
 // Page Imports
 import Home from './pages/Home';
@@ -48,13 +54,22 @@ import ThemeToggle from './components/ThemeToggle';
 import NetworkStatusIndicator from './components/NetworkStatusIndicator';
 import StartupLoadingScreen from './components/StartupLoadingScreen';
 
+const PRIMARY_NAV = [
+  { to: '/about', label: 'About' },
+  { to: '/programs', label: 'Programs' },
+  { to: '/test-series', label: 'Test Series' },
+  { to: '/scholarship', label: 'Scholarship' },
+  { to: '/careers', label: 'Careers' },
+];
 
 function AppContent() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [portalMenuOpen, setPortalMenuOpen] = useState(false);
+  const portalMenuRef = useRef<HTMLDivElement>(null);
   const { userProfile, logout, loginWithGoogle } = useAuth();
   const [isStudentLoggedIn, setIsStudentLoggedIn] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkStudentStatus = () => {
       const isStudentRole = userProfile?.role === 'student';
       const isLocalStudent = sessionStorage.getItem('cme_student_logged_in') === 'true';
@@ -71,7 +86,7 @@ function AppContent() {
     };
   }, [userProfile]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleNav = (e: Event) => {
       const customEvent = e as CustomEvent;
       if (customEvent.detail) {
@@ -82,12 +97,21 @@ function AppContent() {
     return () => window.removeEventListener('cme_navigate_portal', handleNav);
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (portalMenuRef.current && !portalMenuRef.current.contains(e.target as Node)) {
+        setPortalMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   if (isStudentLoggedIn) {
     return (
-      <div className="min-h-screen bg-[#F8F5ED] dark:bg-[#061F48] text-[#061F48] dark:text-[#F8F5ED] flex flex-col font-sans overflow-x-hidden transition-colors duration-300">
+      <div className="min-h-screen bg-[#F8F5ED] dark:bg-[#06142B] text-[#061F48] dark:text-[#F8F5ED] flex flex-col font-sans overflow-x-clip transition-colors duration-300">
         <StartupLoadingScreen />
-        
-        <main className="flex-grow bg-[#F8F5ED] dark:bg-[#061F48] p-4 md:p-8">
+        <main className="flex-grow bg-[#F8F5ED] dark:bg-[#06142B] p-4 md:p-8">
           <StudentPortal />
         </main>
         <NetworkStatusIndicator />
@@ -96,420 +120,484 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F5ED] dark:bg-[#061F48] text-[#061F48] dark:text-[#F8F5ED] selection:bg-[#D09515] selection:text-white flex flex-col font-sans overflow-x-hidden transition-colors duration-300">
+    <div className="min-h-screen bg-[#F8F5ED] dark:bg-[#06142B] text-[#061F48] dark:text-[#F8F5ED] selection:bg-[#D09515] selection:text-white flex flex-col font-sans overflow-x-clip transition-colors duration-300">
       <StartupLoadingScreen />
-        
-        
-        {/* STICKY HEADER */}
-        <header className="sticky top-0 z-50 bg-[#F8F5ED]/95 dark:bg-[#061F48]/95 backdrop-blur-md border-b border-[#061F48]/10 dark:border-white/10 shadow-sm transition-all duration-300">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            
-            <Link to="/" className="flex items-center transform hover:scale-102 transition-transform duration-200">
-              <CompactLogo />
-            </Link>
 
-            {/* Desktop Navigation Link Tabs */}
-            <nav className="hidden md:flex space-x-6 lg:space-x-8 text-xs lg:text-sm font-semibold tracking-wide items-center">
-              <NavLink 
-                to="/" 
-                className={({ isActive }) => `transition-colors duration-200 ${isActive ? 'text-[#D09515] font-bold' : 'hover:text-[#D09515]'}`}
+      {/* Skip to main content for keyboard accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#061F48] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      {/* STICKY HEADER */}
+      <header className="sticky top-0 z-50 border-b border-[#061F48]/10 bg-[#F8F5ED]/92 backdrop-blur-md dark:border-white/10 dark:bg-[#06142B]/92 transition-colors duration-300">
+        <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Brand Logo */}
+          <Link
+            to="/"
+            className="flex shrink-0 items-center transition-opacity hover:opacity-90"
+            aria-label="Concept Made Easy Classes home"
+          >
+            <CompactLogo />
+          </Link>
+
+          {/* Desktop Primary Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-1"
+          >
+            {PRIMARY_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `rounded-lg px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                    isActive
+                      ? 'bg-[#061F48]/[0.06] text-[#061F48] dark:bg-white/10 dark:text-[#F2CE74]'
+                      : 'text-[#334155] hover:bg-[#061F48]/[0.04] hover:text-[#061F48] dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Desktop Utility & Action Cluster */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('cme_open_command_palette'))}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#061F48]/10 bg-white px-2.5 text-xs font-medium text-[#526075] transition-colors hover:border-[#D09515]/50 hover:text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-slate-300 dark:hover:border-[#D09515]/50 dark:hover:text-white cursor-pointer"
+              title="Search site (Ctrl+K / Cmd+K)"
+              aria-label="Open search command palette"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="rounded bg-[#F8F5ED] px-1.5 py-0.5 font-mono text-[10px] text-[#64748B] dark:bg-white/10 dark:text-slate-300">
+                ⌘K
+              </kbd>
+            </button>
+
+            <ThemeToggle />
+            <NotificationBell />
+
+            {/* Consolidated Portals & Account Menu */}
+            <div className="relative" ref={portalMenuRef}>
+              <button
+                type="button"
+                onClick={() => setPortalMenuOpen((prev) => !prev)}
+                aria-expanded={portalMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#061F48]/12 bg-white px-3 text-xs font-semibold text-[#061F48] transition-colors hover:border-[#D09515]/50 dark:border-white/15 dark:bg-[#0B2042] dark:text-white cursor-pointer"
+              >
+                {userProfile ? (
+                  <>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#061F48] text-[10px] font-bold text-[#F2CE74] dark:bg-[#D09515] dark:text-[#061F48]">
+                      {(userProfile.displayName || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <span className="max-w-[90px] truncate">
+                      {userProfile.displayName?.split(' ')[0] || 'Account'}
+                    </span>
+                  </>
+                ) : (
+                  <span>Portals</span>
+                )}
+                <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform ${portalMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {portalMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-[#061F48]/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#0B2042]"
+                >
+                  <Link
+                    to="/student-portal"
+                    onClick={() => setPortalMenuOpen(false)}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-[#061F48] transition-colors hover:bg-[#F8F5ED] dark:text-white dark:hover:bg-white/5"
+                  >
+                    <GraduationCap className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                    <span>Student Portal</span>
+                  </Link>
+                  <Link
+                    to="/teacher-portal"
+                    onClick={() => setPortalMenuOpen(false)}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-[#061F48] transition-colors hover:bg-[#F8F5ED] dark:text-white dark:hover:bg-white/5"
+                  >
+                    <Users className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                    <span>Teacher Portal</span>
+                  </Link>
+                  {(userProfile?.role === 'admin' || FOUNDER_EMAILS.includes((userProfile?.email || '').toLowerCase())) && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setPortalMenuOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-[#061F48] transition-colors hover:bg-[#F8F5ED] dark:text-white dark:hover:bg-white/5"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                      <span>Admin Dashboard</span>
+                    </Link>
+                  )}
+
+                  <div className="my-1.5 border-t border-[#061F48]/10 dark:border-white/10" />
+
+                  {userProfile ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPortalMenuOpen(false);
+                        logout();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 cursor-pointer"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPortalMenuOpen(false);
+                        loginWithGoogle('student');
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-[#061F48] transition-colors hover:bg-[#F8F5ED] dark:text-white dark:hover:bg-white/5 cursor-pointer"
+                    >
+                      <LogIn className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                      <span>Sign in with Google</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/contact"
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-[#061F48] px-4 text-xs font-bold tracking-wide text-white shadow-sm transition-colors hover:bg-[#0D326D] dark:bg-[#D09515] dark:text-[#061F48] dark:hover:bg-[#E4AD2E]"
+            >
+              Enquire Now
+            </Link>
+          </div>
+
+          {/* Mobile Action Buttons */}
+          <div className="flex lg:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('cme_open_command_palette'))}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#061F48]/10 bg-white text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-white"
+              aria-label="Search"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <ThemeToggle />
+            <NotificationBell />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#061F48]/10 bg-white text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-white"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-b border-[#061F48]/10 bg-[#F8F5ED] px-4 pb-6 pt-3 shadow-xl dark:border-white/10 dark:bg-[#081A38]">
+            <nav aria-label="Mobile navigation" className="space-y-1">
+              <NavLink
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  `block rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
+                    isActive
+                      ? 'bg-[#061F48] text-white dark:bg-[#D09515] dark:text-[#061F48]'
+                      : 'text-[#061F48] hover:bg-[#061F48]/5 dark:text-slate-100 dark:hover:bg-white/5'
+                  }`
+                }
               >
                 Home
               </NavLink>
-              <NavLink 
-                to="/about" 
-                className={({ isActive }) => `transition-colors duration-200 ${isActive ? 'text-[#D09515] font-bold' : 'hover:text-[#D09515]'}`}
-              >
-                About & Faculty
-              </NavLink>
-              <NavLink 
-                to="/programs" 
-                className={({ isActive }) => `transition-colors duration-200 ${isActive ? 'text-[#D09515] font-bold' : 'hover:text-[#D09515]'}`}
-              >
-                Programs & Fees
-              </NavLink>
-              <NavLink 
-                to="/test-series" 
-                className={({ isActive }) => `transition-colors duration-200 ${isActive ? 'text-[#D09515] font-bold' : 'hover:text-[#D09515]'}`}
-              >
-                Test Series Portal
-              </NavLink>
-              <NavLink 
-                to="/careers" 
-                className={({ isActive }) => `transition-colors duration-200 ${isActive ? 'text-[#D09515] font-bold' : 'hover:text-[#D09515]'}`}
-              >
-                Careers
-              </NavLink>
-              <NavLink 
-                to="/scholarship" 
-                className={({ isActive }) => `text-[#D09515] font-extrabold flex items-center gap-1 hover:text-[#061F48] ${isActive ? 'ring-2 ring-[#D09515]/20 px-3 py-1 rounded-full bg-[#D09515]/5' : ''}`}
-              >
-                <Sparkles className="h-4 w-4 text-[#D09515]" /> Scholarship Test
-              </NavLink>
+              {PRIMARY_NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `block rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
+                      isActive
+                        ? 'bg-[#061F48] text-white dark:bg-[#D09515] dark:text-[#061F48]'
+                        : 'text-[#061F48] hover:bg-[#061F48]/5 dark:text-slate-100 dark:hover:bg-white/5'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
             </nav>
 
-            {/* Desktop CTA Action Buttons */}
-            <div className="hidden md:flex items-center space-x-3.5">
-              <ThemeToggle />
-              <button 
-                onClick={() => window.dispatchEvent(new CustomEvent('cme_open_command_palette'))}
-                className="flex items-center gap-1.5 bg-[#061F48]/5 hover:bg-[#061F48]/10 border border-[#061F48]/10 hover:border-[#D09515]/30 text-[#061F48] px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase transition-all shadow-sm cursor-pointer"
-                title="Search Command Palette (Ctrl+K)"
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#061F48]/10 pt-4 dark:border-white/10">
+              <Link
+                to="/student-portal"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#061F48]/12 bg-white px-3 py-2.5 text-xs font-bold text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-white"
               >
-                <Search className="h-3.5 w-3.5 text-[#061F48]/75" />
-                <span className="hidden lg:inline">Search</span>
-                <kbd className="bg-[#061F48]/10 px-1 py-0.5 rounded font-mono text-[9px] text-[#061F48]/80 leading-none">âŒ˜K</kbd>
-              </button>
-              <NotificationBell />
-              {userProfile ? (
-                <div className="flex items-center space-x-2.5 bg-white border border-[#061F48]/10 p-1.5 pr-3.5 rounded-full shadow-sm">
-                  {userProfile.photoURL ? (
-                    <img 
-                      src={userProfile.photoURL} 
-                      alt={userProfile.displayName || 'Profile'} 
-                      className="h-7 w-7 rounded-full border border-[#D09515] shrink-0"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="h-7 w-7 rounded-full bg-[#061F48] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                      {userProfile.displayName?.charAt(0) || 'U'}
-                    </div>
-                  )}
-                  <div className="text-left leading-none">
-                    <span className="text-[10px] font-black uppercase text-[#061F48] block max-w-[100px] truncate">
-                      {userProfile.displayName || 'Learner'}
-                    </span>
-                    <span className="text-[8px] font-bold text-[#D09515] uppercase tracking-wider block">
-                      {userProfile.role}
-                    </span>
-                  </div>
-                  <Link 
-                    to={userProfile.role === 'admin' ? '/admin' : userProfile.role === 'teacher' ? '/teacher-portal' : '/student-portal'} 
-                    className="text-[10px] bg-[#061F48] text-white px-2 py-1 rounded-full font-black hover:bg-[#D09515] transition-all"
-                  >
-                    Portal
-                  </Link>
-                  <button 
-                    onClick={logout}
-                    className="text-[10px] font-black text-red-600 hover:text-red-800 uppercase tracking-wider pl-1.5 border-l border-gray-200 cursor-pointer"
-                  >
-                    Exit
-                  </button>
-                </div>
-              ) : (
-                <button 
-                  onClick={() => loginWithGoogle('student')}
-                  className="bg-[#D09515] text-[#061F48] hover:bg-[#061F48] hover:text-white px-3.5 py-2 rounded-full text-[11px] font-black tracking-wider uppercase transition-colors shadow-sm flex items-center gap-1 cursor-pointer"
+                <GraduationCap className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                Student Portal
+              </Link>
+              <Link
+                to="/teacher-portal"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#061F48]/12 bg-white px-3 py-2.5 text-xs font-bold text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-white"
+              >
+                <Users className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                Teacher Portal
+              </Link>
+            </div>
+
+            {userProfile ? (
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-[#061F48]/10 bg-white px-3.5 py-2.5 dark:border-white/10 dark:bg-[#0B2042]">
+                <span className="truncate text-xs font-semibold text-[#061F48] dark:text-white">
+                  {userProfile.displayName || userProfile.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="text-xs font-bold text-red-600 dark:text-red-400"
                 >
-                  <span>Google Sign In</span>
+                  Sign Out
                 </button>
-              )}
-              
-              <Link 
-                to="/teacher-portal" 
-                className="bg-[#061F48] text-white hover:bg-[#D09515] px-3 py-2 rounded-full text-[11px] font-black tracking-wider uppercase transition-colors shadow-sm flex items-center gap-1"
-              >
-                <span>Teacher Portal</span>
-              </Link>
-              <Link 
-                to="/contact" 
-                className="bg-[#061F48] text-white hover:bg-[#D09515] px-4 py-2.5 rounded-full text-[11px] font-bold tracking-wider uppercase shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-              >
-                Enquire Now
-              </Link>
-            </div>
-
-            {/* Mobile Action Buttons (Bell + Drawer Menu Toggle) */}
-            <div className="flex md:hidden items-center space-x-2">
-              <ThemeToggle />
-              <NotificationBell />
-              <button 
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
-                className="p-2 text-[#061F48] hover:text-[#D09515] dark:text-white focus:outline-none"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Navigation Drawer */}
-          {mobileMenuOpen && (
-            <div className="md:hidden bg-[#F8F5ED] dark:bg-[#09152E] border-b border-[#061F48]/15 dark:border-white/10 px-4 pt-2 pb-6 space-y-3 absolute w-full left-0 transition-all duration-300 shadow-xl z-50">
-              <button 
+              </div>
+            ) : (
+              <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  window.dispatchEvent(new CustomEvent('cme_open_command_palette'));
+                  loginWithGoogle('student');
                 }}
-                className="w-full flex items-center justify-between bg-[#061F48]/5 hover:bg-[#061F48]/10 border border-[#061F48]/10 px-3.5 py-3 rounded-xl text-xs font-black uppercase text-[#061F48] transition-colors text-left"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#061F48]/12 bg-white py-2.5 text-xs font-bold text-[#061F48] dark:border-white/10 dark:bg-[#0B2042] dark:text-white"
               >
-                <div className="flex items-center gap-2">
-                  <Search className="h-4 w-4 text-[#061F48]/60" />
-                  <span>Search Portal / Commands</span>
-                </div>
-                <kbd className="bg-[#061F48]/10 px-1.5 py-0.5 rounded font-mono text-[9px] text-[#061F48]/70 leading-none">âŒ˜K</kbd>
+                <LogIn className="h-4 w-4 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                Sign in with Google
               </button>
-              <Link 
-                to="/" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#061F48]/5 transition-colors"
-              >
-                Home Portal
-              </Link>
-              <Link 
-                to="/about" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#061F48]/5 transition-colors"
-              >
-                About Concept Made Easy
-              </Link>
-              <Link 
-                to="/programs" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#061F48]/5 transition-colors"
-              >
-                Programs & Tuition Fees
-              </Link>
-              <Link 
-                to="/test-series" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#061F48]/5 transition-colors"
-              >
-                Mock Test Series
-              </Link>
-              <Link 
-                to="/careers" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#061F48]/5 transition-colors"
-              >
-                Careers & Faculty Openings
-              </Link>
-              <Link 
-                to="/scholarship" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-bold text-[#D09515] hover:bg-[#061F48]/5 transition-colors flex items-center gap-2"
-              >
-                <Sparkles className="h-4 w-4" /> Scholarship Admission Test
-              </Link>
-              <Link 
-                to="/student-portal" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-bold text-[#D09515] hover:bg-[#061F48]/5 transition-colors flex items-center gap-1.5"
-              >
-                ðŸŽ“ Student Portal / Login
-              </Link>
-              <Link 
-                to="/teacher-portal" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-bold text-[#061F48] hover:bg-[#061F48]/5 transition-colors flex items-center gap-1.5"
-              >
-                ðŸ‘¨â€ðŸ« Teacher Portal / Live
-              </Link>
-              {userProfile && (
-                <div className="bg-white border border-[#061F48]/10 p-3 rounded-xl flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    {userProfile.photoURL ? (
-                      <img src={userProfile.photoURL} className="h-6 w-6 rounded-full" alt="User" referrerPolicy="no-referrer" />
-                    ) : (
-                      <div className="h-6 w-6 rounded-full bg-[#061F48] text-white flex items-center justify-center font-bold text-xs">U</div>
-                    )}
-                    <span className="text-xs font-bold text-[#061F48]">{userProfile.displayName}</span>
-                  </div>
-                  <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="text-xs font-bold text-red-600 uppercase">Sign Out</button>
+            )}
+
+            <Link
+              to="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-3 block rounded-xl bg-[#061F48] py-3 text-center text-xs font-bold uppercase tracking-wider text-white dark:bg-[#D09515] dark:text-[#061F48]"
+            >
+              Enquire Now
+            </Link>
+          </div>
+        )}
+      </header>
+
+      {/* PRIMARY VIEWPORT ROUTER */}
+      <main id="main-content" className="flex-grow bg-[#F8F5ED] dark:bg-[#06142B]">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/programs" element={<Programs />} />
+          <Route path="/test-series" element={<TestSeries />} />
+          <Route path="/scholarship" element={<Scholarship />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/admin" element={<ProtectedAdminRoute />} />
+          <Route path="/cme-admin-control" element={<Admin />} />
+          <Route path="/student-portal" element={<StudentPortal />} />
+          <Route path="/teacher-portal" element={<TeacherPortal />} />
+          <Route path="/legal" element={<Legal />} />
+          <Route path="/careers" element={<Careers />} />
+        </Routes>
+      </main>
+
+      {/* COMPREHENSIVE FOOTER */}
+      <footer className="mt-auto border-t border-white/10 bg-[#061F48] text-white">
+        <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+          <FooterNewsletter />
+
+          <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
+            {/* Brand Column */}
+            <div className="space-y-4 lg:col-span-4">
+              <CompactLogo inverted={true} />
+              <p className="max-w-sm text-xs leading-relaxed text-white/70">
+                Concept-led online tuition, structured practice, and evaluated test preparation for Classes 6–12, CBSE and State Boards, JEE, and NEET.
+              </p>
+
+              {/* Credentials Quick Summary */}
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ECC76A]">
+                  <FileCheck2 className="h-3.5 w-3.5" />
+                  <span>Credentials Status</span>
                 </div>
-              )}
-              <div className="pt-2">
-                <Link 
-                  to="/contact" 
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-center bg-[#061F48] text-white py-3 rounded-xl text-xs font-bold tracking-wider uppercase shadow-md"
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {CME_CREDENTIALS.map((cred) => (
+                    <span
+                      key={cred.key}
+                      className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/85"
+                    >
+                      <span>{cred.shortLabel}</span>
+                      <span className="text-white/40">·</span>
+                      <span className={cred.isVerified ? 'text-emerald-300' : 'text-white/60'}>
+                        {cred.isVerified ? 'Verified' : 'Pending'}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                <Link
+                  to="/about#credentials"
+                  className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-white/75 underline underline-offset-2 transition-colors hover:text-[#ECC76A]"
                 >
-                  Enquire Now
+                  View compliance status <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </div>
             </div>
-          )}
-        </header>
 
-        {/* PRIMARY VIEWPORTS ROUTER */}
-        <main className="flex-grow pt-8 bg-[#F8F5ED]">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/programs" element={<Programs />} />
-            <Route path="/test-series" element={<TestSeries />} />
-            <Route path="/scholarship" element={<Scholarship />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/admin" element={<ProtectedAdminRoute />} />
-            <Route path="/cme-admin-control" element={<Admin />} />
-            <Route path="/student-portal" element={<StudentPortal />} />
-            <Route path="/teacher-portal" element={<TeacherPortal />} />
-            <Route path="/legal" element={<Legal />} />
-            <Route path="/careers" element={<Careers />} />
-          </Routes>
-        </main>
-
-        {/* COMPREHENSIVE FOOTER */}
-        <footer className="bg-[#061F48] text-white pt-16 pb-8 border-t border-[#F8F5ED]/10 mt-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            {/* Newsletter Lead Capture Form */}
-            <FooterNewsletter />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 border-b border-white/10 pb-12">
-            
-            {/* Branding Column */}
-            <div className="space-y-6">
-              <CompactLogo inverted={true} />
-              <p className="text-xs text-white/70 leading-relaxed font-semibold">
-                Concept-focused learning support for Classes 6â€“12, board preparation, and competitive exam readiness.
-              </p>
+            {/* Organisation Links */}
+            <div className="space-y-3 lg:col-span-2">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#ECC76A]">
+                Organisation
+              </h3>
+              <ul className="space-y-2.5 text-xs text-white/75">
+                {[
+                  { to: '/', label: 'Home' },
+                  { to: '/about', label: 'About & Team' },
+                  { to: '/careers', label: 'Careers' },
+                  { to: '/scholarship', label: 'Scholarship Estimator' },
+                  { to: '/contact', label: 'Contact & Enquiries' },
+                ].map((link) => (
+                  <li key={link.to}>
+                    <Link to={link.to} className="inline-flex items-center gap-1 transition-colors hover:text-white">
+                      <ChevronRight className="h-3 w-3 text-white/40" />
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Quick Links */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#D09515]">Academy Links</h3>
-              <ul className="space-y-2 text-xs font-semibold text-white/80">
+            {/* Offerings */}
+            <div className="space-y-3 lg:col-span-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#ECC76A]">
+                Learning Offerings
+              </h3>
+              <ul className="space-y-2.5 text-xs text-white/75">
                 <li>
-                  <Link to="/" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Home Overview
+                  <Link to="/programs" className="hover:text-white transition-colors">
+                    Classes 6–10 Subject Tuition
                   </Link>
                 </li>
                 <li>
-                  <Link to="/about" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> About our Method
+                  <Link to="/programs" className="hover:text-white transition-colors">
+                    Classes 11–12 Board Preparation
                   </Link>
                 </li>
                 <li>
-                  <Link to="/programs" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Tuition Portfolios
+                  <Link to="/test-series" className="hover:text-white transition-colors">
+                    CBSE &amp; State Board Test Series
                   </Link>
                 </li>
                 <li>
-                  <Link to="/test-series" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Mock Test Series
+                  <Link to="/test-series" className="hover:text-white transition-colors">
+                    JEE &amp; NEET Mock Test Series
                   </Link>
                 </li>
                 <li>
-                  <Link to="/careers" className="hover:text-[#D09515] text-[#D09515] font-extrabold transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3 text-[#D09515]" /> Careers (Recruitment)
-                  </Link>
+                  <a
+                    href={CME_CONTACT.internshipPortalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                  >
+                    Internship &amp; Training Portal <ArrowUpRight className="h-3 w-3" />
+                  </a>
                 </li>
               </ul>
             </div>
 
-            {/* Specialized Programs */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#D09515]">Course Streams</h3>
-              <ul className="space-y-2 text-xs font-semibold text-white/80">
-                <li>
-                  <Link to="/programs" className="hover:text-[#D09515] transition-colors">
-                    Class 9-10 Foundations
-                  </Link>
+            {/* Contact & Policies */}
+            <div className="space-y-3 lg:col-span-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-[#ECC76A]">
+                Contact
+              </h3>
+              <ul className="space-y-2.5 text-xs text-white/80">
+                <li className="flex items-center gap-2">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#ECC76A]" />
+                  <a href={CME_CONTACT.primaryPhoneHref} className="hover:text-white transition-colors">
+                    {CME_CONTACT.primaryPhoneDisplay}
+                  </a>
                 </li>
-                <li>
-                  <Link to="/programs" className="hover:text-[#D09515] transition-colors">
-                    Class 11-12 Board Special
-                  </Link>
+                <li className="flex items-center gap-2">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#ECC76A]" />
+                  <a href={CME_CONTACT.secondaryPhoneHref} className="hover:text-white transition-colors">
+                    {CME_CONTACT.secondaryPhoneDisplay}
+                  </a>
                 </li>
-                <li>
-                  <Link to="/test-series" className="hover:text-[#D09515] transition-colors">
-                    JEE Rank Predictor Mock Tests
-                  </Link>
+                <li className="flex items-center gap-2">
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#ECC76A]" />
+                  <a
+                    href={`mailto:${CME_CONTACT.email}`}
+                    className="break-all hover:text-white transition-colors"
+                  >
+                    {CME_CONTACT.email}
+                  </a>
                 </li>
-                <li>
-                  <Link to="/test-series" className="hover:text-[#D09515] transition-colors">
-                    NEET Biology Diagram Tests
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Legal & Policies Column */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#D09515]">Legal & Support</h3>
-              <ul className="space-y-2 text-xs font-semibold text-white/80">
-                <li>
-                  <Link to="/legal?tab=support" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Help & Support
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal?tab=refund" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Refund Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal?tab=transfer" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Transfer Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal?tab=terms" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Terms & Conditions
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/legal?tab=grievance" className="hover:text-[#D09515] transition-colors flex items-center gap-1">
-                    <ChevronRight className="h-3 w-3" /> Grievance Desk
-                  </Link>
+                <li className="flex items-start gap-2">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ECC76A]" />
+                  <span className="text-white/70">{CME_CONTACT.hoursSummary}</span>
                 </li>
               </ul>
-            </div>
 
-            {/* Contact Quick details */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#D09515]">Contact</h3>
-              <ul className="space-y-2.5 text-xs text-white/85 font-semibold">
-                <li className="flex items-center space-x-2">
-                  <Phone className="h-4 w-4 text-[#D09515] shrink-0" />
-                  <a href="tel:+918103723533" className="hover:text-[#D09515] transition-colors">+91 81037 23533</a>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <Mail className="h-4 w-4 text-[#D09515] shrink-0" />
-                  <a href="mailto:conceptmadeeasyclasses@gmail.com" className="hover:text-[#D09515] transition-colors break-all">conceptmadeeasyclasses@gmail.com</a>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <Clock className="h-4 w-4 text-[#D09515] shrink-0 mt-0.5" />
-                  <span>Slots: 9 AM - 12 PM (Dynamic slots available)</span>
-                </li>
-              </ul>
+              <div className="pt-2">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/50">
+                  Policies
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/70">
+                  <Link to="/legal?tab=terms" className="hover:text-white">Terms</Link>
+                  <Link to="/legal?tab=privacy" className="hover:text-white">Privacy</Link>
+                  <Link to="/legal?tab=refund" className="hover:text-white">Refunds</Link>
+                  <Link to="/legal?tab=transfer" className="hover:text-white">Transfers</Link>
+                  <Link to="/legal?tab=grievance" className="hover:text-white">Grievance Desk</Link>
+                </div>
+              </div>
             </div>
-
           </div>
 
-        </div>
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/60 font-semibold gap-4">
-            <p>Â© 2026 Concept Made Easy Classes. All educational concessions subject to academic criteria verification.</p>
+          <div className="flex flex-col items-center justify-between gap-4 pt-6 text-[11px] text-white/60 sm:flex-row">
+            <p>© {new Date().getFullYear()} Concept Made Easy Classes. All rights reserved.</p>
             <div className="flex items-center gap-4">
+              <Link to="/student-portal" className="hover:text-white transition-colors">
+                Student Portal
+              </Link>
+              <Link to="/teacher-portal" className="hover:text-white transition-colors">
+                Teacher Portal
+              </Link>
               <button
+                type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('cme_trigger_startup_screen'))}
-                className="hover:text-[#D09515] transition-colors flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider text-white/60 bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-full border border-white/10 cursor-pointer"
-                title="Re-play Concept Made Easy startup boot animation"
+                className="text-white/55 hover:text-[#ECC76A] transition-colors cursor-pointer"
               >
-                <Sparkles className="h-3 w-3 text-[#D09515]" />
-                <span>Replay Startup Screen</span>
+                Replay intro
               </button>
-              <p className="flex items-center gap-1 text-white/55">
-                Made with <Heart className="h-3 w-3 text-red-500 fill-red-500" /> for CBSE and competitive-exam candidates
-              </p>
             </div>
           </div>
-        </footer>
+        </div>
+      </footer>
 
-        {/* Floating WhatsApp Support Button */}
-        <WhatsAppButton />
-
-        {/* Global Keyboard Navigation Command Palette */}
-        <CommandPalette />
-
-        {/* Global Network Status Indicator */}
-        <NetworkStatusIndicator />
-      </div>
+      <WhatsAppButton />
+      <CommandPalette />
+      <NetworkStatusIndicator />
+    </div>
   );
 }
-
 
 function ProtectedAdminRoute() {
   const { user, userProfile, loading } = useAuth();
@@ -520,7 +608,7 @@ function ProtectedAdminRoute() {
 }
 
 export default function App() {
-  React.useEffect(() => {
+  useEffect(() => {
     const migrationKey = 'cme_recordings_v11_migrated';
     if (!localStorage.getItem(migrationKey)) {
       localStorage.removeItem('cme_recorded_sessions');
@@ -531,7 +619,6 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
-      
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
@@ -544,4 +631,3 @@ export default function App() {
     </Router>
   );
 }
-

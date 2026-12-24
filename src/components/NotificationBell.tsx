@@ -76,11 +76,11 @@ export default function NotificationBell() {
       {/* BELL TRIGGER BUTTON */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-[#F8F5ED] border border-[#061F48]/10 hover:border-[#D09515] text-[#061F48] hover:text-[#D09515] transition-all duration-250 cursor-pointer shadow-sm active:scale-95"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#061F48]/10 bg-white text-[#061F48] transition-colors hover:border-[#D09515]/50 hover:text-[#9A6B0C] dark:border-white/10 dark:bg-[#0B2042] dark:text-[#F8F5ED] dark:hover:border-[#D09515]/50 cursor-pointer"
         aria-label="Toggle notifications menu"
         id="cme-notification-bell-btn"
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-4 w-4" />
         
         {/* Glow Badge Indicator */}
         <AnimatePresence>

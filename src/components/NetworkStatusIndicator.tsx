@@ -114,7 +114,7 @@ export default function NetworkStatusIndicator() {
   // If online & strong connection and user hasn't explicitly triggered notification, show minimal floating pill or hide
   if (isOnline && !isWeakConnection && !showNotification) {
     return (
-      <div className="fixed bottom-4 left-4 z-40 hidden md:block">
+      <div className="fixed bottom-4 left-4 z-30 hidden md:block">
         <button
           onClick={() => setShowNotification(true)}
           className="bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 backdrop-blur-md text-[#061F48] dark:text-gray-200 text-[10px] font-bold px-2.5 py-1 rounded-full border border-[#061F48]/10 dark:border-gray-700 shadow-sm flex items-center gap-1.5 transition-all opacity-70 hover:opacity-100 cursor-pointer"
