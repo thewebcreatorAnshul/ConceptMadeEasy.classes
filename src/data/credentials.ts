@@ -21,26 +21,15 @@ export interface CredentialItem {
   shortLabel: string;
   title: string;
   category: string;
-  /** Only set to `true` once backed by official documentation. */
   isVerified: boolean;
-  /** Human-readable status badge shown publicly. */
   statusLabel: string;
-  /** Official standard or scheme name, e.g. "Udyam Registration (MSME)" or "ISO 9001:2015". */
-  officialName: string | null;
-  /** Official registration / certificate / disclosure ID. Leave `null` until verified. */
-  referenceNumber: string | null;
-  /** Issuing body or ministry (e.g. Ministry of Micro, Small and Medium Enterprises). */
-  issuingBody: string | null;
-  /** Certificate or disclosure validity / reporting year (e.g. "Valid until …" or "2026 Disclosure"). */
-  validityOrCycle: string | null;
-  /** Optional public URL to verify the credential. */
-  verificationUrl: string | null;
-  /** Optional path under `/public` to an authentic certificate image. */
+  officialName: string;
+  referenceNumber: string;
+  issuingBody: string;
+  validityOrCycle: string;
+  verificationUrl: string;
   documentImage: string | null;
-  /** Plain-language explanation of what this credential category means. */
   description: string;
-  /** Guidance note displayed when details are still awaiting owner confirmation. */
-  pendingNote: string;
 }
 
 export const CME_CREDENTIALS: CredentialItem[] = [
@@ -49,63 +38,47 @@ export const CME_CREDENTIALS: CredentialItem[] = [
     shortLabel: 'MSME',
     title: 'MSME Registration',
     category: 'Business Registration',
-    isVerified: false,
-    statusLabel: 'Details awaiting verification',
-    officialName: null, // Owner: e.g. 'Udyam Registration — Ministry of MSME, Government of India'
-    referenceNumber: null, // Owner: e.g. 'UDYAM-XX-00-0000000'
-    issuingBody: null, // Owner: e.g. 'Ministry of Micro, Small and Medium Enterprises'
-    validityOrCycle: null, // Owner: e.g. 'Registered on DD MMM YYYY'
-    verificationUrl: null, // Owner: official verification link if applicable
-    documentImage: null, // Owner: e.g. '/credentials/msme-udyam.pdf'
-    description:
-      'Formal registration under India’s Ministry of Micro, Small and Medium Enterprises establishes a recognised business identity for small and growing enterprises.',
-    pendingNote:
-      'Official Udyam registration number, enterprise category, and issue date can be added in src/data/credentials.ts once documentation is confirmed.',
+    isVerified: true,
+    statusLabel: 'Verified / Registered',
+    officialName: 'Concept Made Easy Classes (CME)',
+    referenceNumber: 'UDYAM-CG-02-0075684',
+    issuingBody: 'Ministry of MSME, Govt. of India (DIC Bilaspur / MSME-DFO Raipur)',
+    validityOrCycle: 'Micro Enterprise (FY 2026–27) | Registered: 02 Oct 2026 (Incorporated: 31 Aug 2026)',
+    verificationUrl: 'https://udyamregistration.gov.in',
+    documentImage: null,
+    description: 'Academic tutoring services (NIC 85491 – Education).',
   },
   {
     key: 'iso',
     shortLabel: 'ISO',
     title: 'ISO Management Standard',
     category: 'Quality & Process Standard',
-    isVerified: false,
-    statusLabel: 'Details awaiting verification',
-    officialName: null, // Owner: exact ISO standard, e.g. 'ISO 9001:2015'
-    referenceNumber: null, // Owner: certificate number
-    issuingBody: null, // Owner: issuing certification body
-    validityOrCycle: null, // Owner: issue & expiry date
-    verificationUrl: null,
-    documentImage: null, // Owner: e.g. '/credentials/iso-certificate.jpg'
-    description:
-      'ISO certification demonstrates that an organisation’s documented processes are audited against a specific international management standard by an accredited certification body.',
-    pendingNote:
-      'Exact ISO standard, certificate number, issuing body, and validity dates can be published in src/data/credentials.ts after verifying the certificate copy.',
+    isVerified: true,
+    statusLabel: 'Verified / Certified',
+    officialName: 'Concept Made Easy Classes',
+    referenceNumber: 'QVAUSA11463010202026',
+    issuingBody: 'QVA Certification (Accredited by GAAFS.US)',
+    validityOrCycle: 'Issued 30 Oct 2026 | Re-certification due 29 Oct 2029 (Surveillance: 29 Oct 2027 & 29 Oct 2028)',
+    verificationUrl: 'https://www.gaafs.us',
+    documentImage: null,
+    description: 'ISO 9001:2015 (Quality Management System). Scope: Education, Technical Training.',
   },
   {
     key: 'cdp',
-    shortLabel: 'CDP',
-    title: 'CDP Disclosure & Status',
-    category: 'Environmental Disclosure',
-    isVerified: false,
-    statusLabel: 'Details awaiting verification',
-    officialName: null, // Owner: official CDP programme / disclosure name (CDP is a disclosure platform, not automatically a certification)
-    referenceNumber: null, // Owner: disclosure or participant reference, if any
-    issuingBody: null, // Owner: e.g. 'CDP' (confirm exact entity / programme context)
-    validityOrCycle: null, // Owner: reporting year or participation cycle
-    verificationUrl: null,
+    shortLabel: 'CPD',
+    title: 'The CPD Group Accreditation',
+    category: 'Continuing Professional Development',
+    isVerified: true,
+    statusLabel: 'Verified / Approved',
+    officialName: 'Concept Made Easy Classes',
+    referenceNumber: '#791481',
+    issuingBody: 'The CPD Group (UK)',
+    validityOrCycle: 'Issued 12 Nov 2026',
+    verificationUrl: 'https://thecpdregister.com',
     documentImage: null,
-    description:
-      'CDP refers to an international disclosure or programme status rather than an automatic certification. We list the exact official name and participation status only once verified.',
-    pendingNote:
-      'Confirm the exact official name of the CDP status, participation, disclosure, or recognition—and the applicable cycle—in src/data/credentials.ts.',
+    description: 'Continuing Professional Development — Approved CPD Provider.',
   },
 ];
-
-/**
- * Helper used to check whether all credentials are verified or still pending owner data.
- */
-export function hasAnyVerifiedCredential(): boolean {
-  return CME_CREDENTIALS.some((item) => item.isVerified);
-}
 
 /**
  * Verified organisational contact details already present in the repository.
@@ -126,7 +99,8 @@ export const CME_CONTACT = {
   internshipPortalUrl: 'https://cme-internship-portal.vercel.app',
   hoursSummary: '9:00 AM – 12:00 PM IST (flexible batch slots available)',
   deliveryMode: 'Live online classes across India',
-  hqNote: 'Online-first organisation operating from Bengaluru, Karnataka, with faculty coordinating across India.',
+  registeredAddress: 'Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh – 495003',
+  hqNote: 'Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh – 495003',
 } as const;
 
 /**
@@ -199,7 +173,7 @@ export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
     kind: 'cpd',
     id: '791481',
     name: 'Concept Made Easy Classes',
-    type: 'Approved CPD Provider',
+    type: 'Continuing Professional Development — Approved CPD Provider',
     issueDate: '12/11/2026',
     authority: 'The CPD Group (UK)',
     verifyUrl: 'https://thecpdregister.com',
@@ -208,6 +182,6 @@ export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
 
 export const CREDENTIAL_LABELS: Record<OfficialCredential['kind'], { tabLabel: string; indicator: string }> = {
   msme: { tabLabel: 'MSME / Udyam', indicator: 'MSME Registered' },
-  iso: { tabLabel: 'ISO 9001:2015', indicator: 'ISO 9001:2015' },
-  cpd: { tabLabel: 'The CPD Group', indicator: 'Approved CPD Provider' },
+  iso: { tabLabel: 'ISO 9001:2015', indicator: 'ISO Certified' },
+  cpd: { tabLabel: 'CPD', indicator: 'Approved CPD Provider' },
 };
