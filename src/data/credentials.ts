@@ -128,3 +128,86 @@ export const CME_CONTACT = {
   deliveryMode: 'Live online classes across India',
   hqNote: 'Online-first organisation operating from Bengaluru, Karnataka, with faculty coordinating across India.',
 } as const;
+
+/**
+ * OFFICIAL CREDENTIALS FOR INTERACTIVE LOOKUP & EXTERNAL VERIFICATION
+ * ---------------------------------------------------------------------------
+ * Single source of truth for the "Verify & Lookup Official Credentials"
+ * component. Field names and values are preserved verbatim.
+ */
+interface BaseOfficialCredential {
+  id: string;
+  name: string;
+  type: string;
+  authority: string;
+  verifyUrl: string;
+}
+
+export interface MsmeCredential extends BaseOfficialCredential {
+  kind: 'msme';
+  classificationYear: string;
+  incorporationDate: string;
+  registrationDate: string;
+  activity: string;
+  address: string;
+  email: string;
+}
+
+export interface IsoCredential extends BaseOfficialCredential {
+  kind: 'iso';
+  scope: string;
+  certificationDate: string;
+  surveillanceDates: string;
+  recertificationDue: string;
+}
+
+export interface CpdCredential extends BaseOfficialCredential {
+  kind: 'cpd';
+  issueDate: string;
+}
+
+export type OfficialCredential = MsmeCredential | IsoCredential | CpdCredential;
+
+export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
+  {
+    kind: 'msme',
+    id: 'UDYAM-CG-02-0075684',
+    name: 'Concept Made Easy Classes (CME)',
+    type: 'MSME (Udyam) Registered Enterprise - Micro',
+    classificationYear: '2026-27',
+    incorporationDate: '31/08/2026',
+    registrationDate: '02/10/2026',
+    activity: '85491 - Academic tutoring services (Services)',
+    authority: 'Ministry of MSME, Govt. of India (DIC Bilaspur / MSME-DFO Raipur)',
+    address: 'Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh - 495003',
+    email: 'conceptmadeeasyclasses@gmail.com',
+    verifyUrl: 'https://udyamregistration.gov.in',
+  },
+  {
+    kind: 'iso',
+    id: 'QVAUSA11463010202026',
+    name: 'Concept Made Easy Classes',
+    type: 'ISO 9001:2015 (Quality Management System)',
+    scope: 'Education, Technical Training',
+    certificationDate: '30/10/2026',
+    surveillanceDates: '1st: 29/10/2027 | 2nd: 29/10/2028',
+    recertificationDue: '29/10/2029',
+    authority: 'QVA Certification (Accredited by GAAFS.US)',
+    verifyUrl: 'https://www.gaafs.us',
+  },
+  {
+    kind: 'cpd',
+    id: '791481',
+    name: 'Concept Made Easy Classes',
+    type: 'Approved CPD Provider',
+    issueDate: '12/11/2026',
+    authority: 'The CPD Group (UK)',
+    verifyUrl: 'https://thecpdregister.com',
+  },
+] as const;
+
+export const CREDENTIAL_LABELS: Record<OfficialCredential['kind'], { tabLabel: string; indicator: string }> = {
+  msme: { tabLabel: 'MSME / Udyam', indicator: 'MSME Registered' },
+  iso: { tabLabel: 'ISO 9001:2015', indicator: 'ISO 9001:2015' },
+  cpd: { tabLabel: 'The CPD Group', indicator: 'Approved CPD Provider' },
+};

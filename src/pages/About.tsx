@@ -3,25 +3,30 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   BriefcaseBusiness,
   Compass,
   GraduationCap,
-  Handshake,
   Landmark,
   Lightbulb,
-  MapPinned,
   ShieldCheck,
   UserRound,
   Users,
 } from 'lucide-react';
-import CredentialsSection from '../components/CredentialsSection';
+import CredentialVerification from '../components/credentials/CredentialVerification';
 import PageMeta from '../components/PageMeta';
 import { CME_CONTACT } from '../data/credentials';
 
 type Person = { name: string; role: string };
 
-const LEADERSHIP = [
+type Leader = {
+  name: string;
+  role: string;
+  icon: React.ElementType;
+  description?: string;
+  education?: string[];
+};
+
+const LEADERSHIP: Leader[] = [
   {
     name: 'Pranjal Agrawal',
     role: 'Founder',
@@ -30,11 +35,16 @@ const LEADERSHIP = [
       'Pranjal Agrawal is the Founder of Concept Made Easy Classes (CME) and is currently pursuing a B.Tech in Computer Science and Engineering (CSE), 2nd year, at Chouksey Engineering College. He leads CME’s vision, strategic direction, and organisational development, focusing on building an accessible, student-centric environment that supports conceptual clarity and practical learning.',
   },
   {
-    name: 'Shambhavi Singh',
+    name: 'Chinmay Tiwari',
     role: 'Co-Founder',
     icon: Users,
-    description:
-      'Shambhavi Singh is the Co-Founder of Concept Made Easy Classes (CME) and is currently pursuing a B.Tech in Computer Science and Engineering (CSE), 2nd year, at Chouksey Engineering College. She contributes to CME’s organisational development and collaborative initiatives, working alongside the leadership team to strengthen the organisation’s learner-focused approach.',
+    education: ['Second-year B.A.', 'University of Lucknow.'],
+  },
+  {
+    name: 'Rounka Bhandari',
+    role: 'CEO',
+    icon: BriefcaseBusiness,
+    education: ['B.Tech, second year.', 'Specialization course in Robotics.'],
   },
 ];
 
@@ -45,38 +55,6 @@ const TEAM_GROUPS: { title: string; subtitle: string; icon: React.ElementType; p
     icon: Users,
     people: [
       { name: 'Anjani Patel', role: 'Core Team Member' },
-      { name: 'Anandi Dewangan', role: 'Core Team Member' },
-    ],
-  },
-  {
-    title: 'Operations & Administration',
-    subtitle: 'Systems, scheduling & accounting',
-    icon: BriefcaseBusiness,
-    people: [
-      { name: 'Kumbhokarnam Krishna Shree Shrutee Harshita', role: 'Operational Team Head' },
-      { name: 'Neha Rawat', role: 'Manager — Internship & Training Systems' },
-      { name: 'Navya Jaiswal', role: 'Accountant' },
-    ],
-  },
-  {
-    title: 'Academic Team',
-    subtitle: 'Classroom instruction & doubt guidance',
-    icon: BookOpen,
-    people: [
-      { name: 'Nikhil', role: 'Teacher' },
-      { name: 'Ansh', role: 'Teacher' },
-      { name: 'Prerana', role: 'Teacher' },
-      { name: 'Ritwika', role: 'Teacher' },
-      { name: 'Vibhuti', role: 'Teacher' },
-    ],
-  },
-  {
-    title: 'Community & Team',
-    subtitle: 'Student outreach & coordination',
-    icon: MapPinned,
-    people: [
-      { name: 'Chinmay Tiwari', role: 'Community Leader, CME' },
-      { name: 'Basava Tejasvi Priya', role: 'CME Team Member' },
     ],
   },
 ];
@@ -115,7 +93,7 @@ export default function About() {
     <div className="bg-[#F8F5ED] text-[#061F48] dark:bg-[#06142B] dark:text-white">
       <PageMeta
         title="About Concept Made Easy Classes"
-        description="Learn about Concept Made Easy Classes (CME), our teaching approach, leadership, team, partners, and current MSME, ISO, and CDP compliance status."
+        description="Learn about Concept Made Easy Classes (CME), our teaching approach, leadership, team, and current MSME, ISO, and CDP compliance status."
       />
 
       {/* HEADER */}
@@ -192,15 +170,15 @@ export default function About() {
               Leadership
             </p>
             <h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
-              Founder &amp; Co-Founder
+              Founder, Co-Founder &amp; CEO
             </h2>
           </div>
-          <div className="mt-7 grid gap-5 md:grid-cols-2">
+          <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {LEADERSHIP.map((leader) => {
               const Icon = leader.icon;
               return (
                 <article
-                  key={leader.name}
+                  key={`${leader.role}-${leader.name}`}
                   className="rounded-2xl border border-[#061F48]/10 bg-white p-6 dark:border-white/10 dark:bg-[#0B2042] sm:p-8"
                 >
                   <div className="flex items-center gap-4">
@@ -214,9 +192,26 @@ export default function About() {
                       <h3 className="font-['Space_Grotesk'] text-xl font-bold">{leader.name}</h3>
                     </div>
                   </div>
-                  <p className="mt-5 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
-                    {leader.description}
-                  </p>
+                  {leader.description && (
+                    <p className="mt-5 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
+                      {leader.description}
+                    </p>
+                  )}
+                  {leader.education && leader.education.length > 0 && (
+                    <div className="mt-5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A6B0C] dark:text-[#ECC76A]">
+                        Education
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
+                        {leader.education.map((item) => (
+                          <li key={item} className="flex items-start gap-2">
+                            <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B0C] dark:text-[#ECC76A]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -234,7 +229,7 @@ export default function About() {
             </h2>
           </div>
 
-          <div className="mt-7 grid gap-5 md:grid-cols-2">
+          <div className="mt-7 grid gap-5 max-w-xl">
             {TEAM_GROUPS.map((group) => {
               const Icon = group.icon;
               return (
@@ -277,47 +272,9 @@ export default function About() {
           </div>
         </section>
 
-        {/* PARTNERS */}
-        <section>
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9A6B0C] dark:text-[#ECC76A]">
-              Partnerships
-            </p>
-            <h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
-              Partners &amp; student communities
-            </h2>
-          </div>
-          <div className="mt-7 grid gap-5 md:grid-cols-2">
-            <article className="rounded-2xl border border-[#061F48]/10 bg-white p-6 dark:border-white/10 dark:bg-[#0B2042] sm:p-7">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7EED3] text-[#8F650D] dark:bg-[#D09515]/15 dark:text-[#ECC76A]">
-                <Handshake className="h-5 w-5" />
-              </div>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6B0C] dark:text-[#ECC76A]">
-                Partner
-              </p>
-              <h3 className="mt-1 font-['Space_Grotesk'] text-xl font-bold">Sarthak Singh</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
-                Sarthak Singh is a partner of Concept Made Easy Classes (CME) and is currently pursuing a B.Tech degree in his second year. Based in Jharkhand, he contributes to CME’s collaborative initiatives and partnership activities to create meaningful educational opportunities for students.
-              </p>
-            </article>
-            <article className="rounded-2xl border border-[#061F48]/10 bg-white p-6 dark:border-white/10 dark:bg-[#0B2042] sm:p-7">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7EED3] text-[#8F650D] dark:bg-[#D09515]/15 dark:text-[#ECC76A]">
-                <BriefcaseBusiness className="h-5 w-5" />
-              </div>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6B0C] dark:text-[#ECC76A]">
-                Partnered Community
-              </p>
-              <h3 className="mt-1 font-['Space_Grotesk'] text-xl font-bold">Knowledge Nexus</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#526075] dark:text-slate-300">
-                Knowledge Nexus is a student-focused community that shares free learning resources alongside opportunities such as internships, hackathons, and job openings, helping learners build skills and stay informed about career pathways.
-              </p>
-            </article>
-          </div>
-        </section>
-
         {/* CREDENTIALS & COMPLIANCE */}
         <div id="credentials" className="scroll-mt-24">
-          <CredentialsSection />
+          <CredentialVerification />
         </div>
 
         {/* INTERNSHIP & TRAINING PORTAL CTA */}

@@ -583,7 +583,7 @@ export default function Legal() {
               <div>
                 <h1 className="text-xl font-black text-[#061F48] tracking-tight">CONCEPT MADE EASY (CME)</h1>
                 <p className="text-[9px] text-gray-500 font-bold uppercase tracking-widest">Academic & Regulatory Compliance Directorate</p>
-                <p className="text-[9px] text-gray-500 font-semibold mt-0.5">Founder: Pranjal Agrawal &nbsp;|&nbsp; CEO: Gauri Gupta</p>
+                <p className="text-[9px] text-gray-500 font-semibold mt-0.5">Founder: Pranjal Agrawal &nbsp;|&nbsp; Co-Founder: Chinmay Tiwari &nbsp;|&nbsp; CEO: Rounka Bhandari</p>
               </div>
               <div className="text-right">
                 <span className="inline-block bg-[#061F48] text-white text-[8px] font-black uppercase px-2 py-0.5 rounded mb-1">
@@ -849,7 +849,7 @@ export default function Legal() {
                     <div>
                       <span className="text-[8.5px] font-bold text-gray-400 block uppercase">Officer Name</span>
                       <span className="text-[#061F48] font-black">Gauri Gupta</span>
-                      <span className="text-[#D09515] block text-[9.5px]">Chief Executive Officer (CEO)</span>
+                      <span className="text-[#D09515] block text-[9.5px]">Grievance Redressal Officer</span>
                     </div>
                     <div>
                       <span className="text-[8.5px] font-bold text-gray-400 block uppercase">Correspondence Headquarters</span>
@@ -962,7 +962,7 @@ export default function Legal() {
                       <CheckCircle className="h-8 w-8 text-emerald-600 mx-auto" />
                       <h4 className="text-sm font-black text-[#061F48]">Legal Ticket Created Successfully!</h4>
                       <p className="text-[10.5px] text-[#061F48]/75 font-semibold leading-relaxed">
-                        Thank you <strong>{ticketData.name}</strong>. Your ticket has been logged under system reference <strong>CME-CASE-2026-{Math.floor(1000 + Math.random() * 9000)}</strong>. Our CEO Gauri Gupta and the administration desk will respond to <strong>{ticketData.email}</strong> within 120 minutes.
+                        Thank you <strong>{ticketData.name}</strong>. Your ticket has been logged under system reference <strong>CME-CASE-2026-{Math.floor(1000 + Math.random() * 9000)}</strong>. Our Grievance Redressal Officer and administration desk will respond to <strong>{ticketData.email}</strong> within 120 minutes.
                       </p>
                       <button
                         id="ticket-reset-btn"

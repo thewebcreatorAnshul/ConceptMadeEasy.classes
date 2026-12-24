@@ -214,7 +214,7 @@ export const defaultPolicies: PolicyData[] = [
       },
       {
         title: '3. Appeal Mechanism',
-        text: 'Students whose accounts have been temporarily suspended can submit an appeal ticket via the Grievance Panel. CEO Gauri Gupta personally reviews all escalations.'
+        text: 'Students whose accounts have been temporarily suspended can submit an appeal ticket via the Grievance Panel. Our Grievance Redressal Officer reviews all escalations.'
       },
       {
         title: '4. Post-Termination Status',
@@ -444,7 +444,7 @@ export const defaultPolicies: PolicyData[] = [
       },
       {
         title: '2. Designated Grievance Officer',
-        text: 'Our Chief Executive Officer, Gauri Gupta, serves as the primary Grievance Officer. Correspondence should be sent to conceptmadeeasyclasses@gmail.com.'
+        text: 'Gauri Gupta serves as the primary Grievance Officer. Correspondence should be sent to conceptmadeeasyclasses@gmail.com.'
       },
       {
         title: '3. Grievance Response Timelines',
@@ -518,7 +518,7 @@ export const defaultPolicies: PolicyData[] = [
     clauses: [
       {
         title: '1. Indemnification Scope',
-        text: 'You agree to indemnify, defend, and hold harmless CME, founder Pranjal Agrawal, CEO Gauri Gupta, and instructors from any third-party claims or liabilities.'
+        text: 'You agree to indemnify, defend, and hold harmless CME, Founder Pranjal Agrawal, leadership, and instructors from any third-party claims or liabilities.'
       },
       {
         title: '2. Misuse of Credentials',
