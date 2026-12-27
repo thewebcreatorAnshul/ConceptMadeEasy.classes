@@ -4,14 +4,9 @@
  * Single source of truth for Concept Made Easy Classes (CME) registrations,
  * standards, and disclosures.
  *
- * IMPORTANT VERIFICATION NOTICE:
- * No MSME/Udyam certificate, ISO certificate, or CDP disclosure document was
- * found in the repository during the website audit. All unverified fields are
- * intentionally set to `null` and `isVerified: false`.
- *
- * Before publishing verified claims, the owner should supply the official
- * details below (and place scanned certificate images in `/public/credentials/`
- * if displaying them publicly).
+ * Credential values below are maintained from the registration and accreditation
+ * details supplied for publication. External verification remains available via
+ * each issuing organisation's official portal.
  */
 
 export type CredentialKey = 'msme' | 'iso' | 'cdp';
@@ -147,13 +142,13 @@ export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
     kind: 'msme',
     id: 'UDYAM-CG-02-0075684',
     name: 'Concept Made Easy Classes (CME)',
-    type: 'MSME (Udyam) Registered Enterprise - Micro',
-    classificationYear: '2026-27',
-    incorporationDate: '31/08/2026',
-    registrationDate: '02/10/2026',
-    activity: '85491 - Academic tutoring services (Services)',
+    type: 'MSME (Udyam) Registered Enterprise — Micro',
+    classificationYear: 'Micro Enterprise (FY 2026–27)',
+    incorporationDate: '31 Aug 2026',
+    registrationDate: '02 Oct 2026',
+    activity: 'Academic tutoring services (NIC 85491 – Education)',
     authority: 'Ministry of MSME, Govt. of India (DIC Bilaspur / MSME-DFO Raipur)',
-    address: 'Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh - 495003',
+    address: 'Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh – 495003',
     email: 'conceptmadeeasyclasses@gmail.com',
     verifyUrl: 'https://udyamregistration.gov.in',
   },
@@ -163,9 +158,9 @@ export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
     name: 'Concept Made Easy Classes',
     type: 'ISO 9001:2015 (Quality Management System)',
     scope: 'Education, Technical Training',
-    certificationDate: '30/10/2026',
-    surveillanceDates: '1st: 29/10/2027 | 2nd: 29/10/2028',
-    recertificationDue: '29/10/2029',
+    certificationDate: '30 Oct 2026',
+    surveillanceDates: '29 Oct 2027 & 29 Oct 2028',
+    recertificationDue: '29 Oct 2029',
     authority: 'QVA Certification (Accredited by GAAFS.US)',
     verifyUrl: 'https://www.gaafs.us',
   },
@@ -174,7 +169,7 @@ export const OFFICIAL_CREDENTIALS: readonly OfficialCredential[] = [
     id: '791481',
     name: 'Concept Made Easy Classes',
     type: 'Continuing Professional Development — Approved CPD Provider',
-    issueDate: '12/11/2026',
+    issueDate: '12 Nov 2026',
     authority: 'The CPD Group (UK)',
     verifyUrl: 'https://thecpdregister.com',
   },
