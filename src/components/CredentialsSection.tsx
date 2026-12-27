@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Building2, CheckCircle2, Clock3, ExternalLink, FileCheck2, Globe2, Info } from 'lucide-react';
+import { Award, Building2, CheckCircle2, ExternalLink, FileCheck2, Globe2, Info, MapPin } from 'lucide-react';
 import { CME_CREDENTIALS, type CredentialItem } from '../data/credentials';
 
 const iconMap: Record<CredentialItem['key'], React.ElementType> = {
@@ -18,8 +18,8 @@ interface CredentialsSectionProps {
 
 export default function CredentialsSection({
   variant = 'full',
-  heading = 'Registrations, Standards & Disclosures',
-  subheading = 'Transparency matters when families choose an education partner. Below is the current verification status of CME’s MSME, ISO, and CDP records.',
+  heading = 'Registrations & Accreditations',
+  subheading = 'Explore CME’s MSME registration, ISO 9001:2015 certification, and Continuing Professional Development accreditation, including reference IDs, issuing authorities, and official verification portals.',
   className = '',
 }: CredentialsSectionProps) {
   const anyVerified = CME_CREDENTIALS.some((c) => c.isVerified);
@@ -40,8 +40,8 @@ export default function CredentialsSection({
               </p>
               <p className="mt-0.5 text-xs text-[#526075] dark:text-slate-300">
                 {anyVerified
-                  ? 'Verified organisational records published alongside official documentation.'
-                  : 'MSME, ISO, and CDP reference details are published only after document verification.'}
+                  ? 'Official registration and accreditation details for Concept Made Easy Classes.'
+                  : 'Credential details are being updated.'}
               </p>
             </div>
           </div>
@@ -105,7 +105,7 @@ export default function CredentialsSection({
           ) : (
             <>
               <Info className="h-3.5 w-3.5 text-[#9A6B0C] dark:text-[#ECC76A]" />
-              <span>No unverified claims published</span>
+              <span>Credential details &amp; official portals</span>
             </>
           )}
         </div>
@@ -155,25 +155,25 @@ export default function CredentialsSection({
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#64748B] dark:text-slate-400">Official name</dt>
                   <dd className="text-right font-semibold text-[#061F48] dark:text-white">
-                    {item.officialName ?? 'To be confirmed'}
+                    {item.officialName}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#64748B] dark:text-slate-400">Reference ID</dt>
                   <dd className="text-right font-mono text-[11px] font-semibold text-[#061F48] dark:text-white">
-                    {item.referenceNumber ?? 'Not yet added'}
+                    {item.referenceNumber}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#64748B] dark:text-slate-400">Issuing body</dt>
                   <dd className="text-right font-semibold text-[#061F48] dark:text-white">
-                    {item.issuingBody ?? 'To be confirmed'}
+                    {item.issuingBody}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-[#64748B] dark:text-slate-400">Validity / cycle</dt>
                   <dd className="text-right font-semibold text-[#061F48] dark:text-white">
-                    {item.validityOrCycle ?? 'To be confirmed'}
+                    {item.validityOrCycle}
                   </dd>
                 </div>
               </dl>
@@ -197,32 +197,22 @@ export default function CredentialsSection({
                   >
                     View certificate copy <ExternalLink className="h-3.5 w-3.5" />
                   </a>
-                ) : (
-                  <p className="rounded-xl border border-dashed border-[#061F48]/15 bg-white/80 px-3 py-2 text-[11px] leading-relaxed text-[#64748B] dark:border-white/15 dark:bg-white/[0.03] dark:text-slate-400">
-                    {item.pendingNote}
-                  </p>
-                )}
+                ) : null}
               </div>
             </article>
           );
         })}
       </div>
 
-      {!anyVerified && (
-        <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-[#64748B] dark:text-slate-400">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B0C] dark:text-[#ECC76A]" />
-          <span>
-            Note for prospective students and parents: We intentionally leave registration IDs, standards, and certificate logos blank until official documentation is attached for public verification. For confirmation of any registration or compliance record, please contact{' '}
-            <a
-              href="mailto:conceptmadeeasyclasses@gmail.com"
-              className="font-semibold text-[#061F48] underline underline-offset-2 hover:text-[#9A6B0C] dark:text-[#ECC76A]"
-            >
-              conceptmadeeasyclasses@gmail.com
-            </a>
-            .
-          </span>
-        </p>
-      )}
+      <p className="mt-6 flex flex-col gap-2 border-t border-[#061F48]/10 pt-4 text-[11px] leading-relaxed text-[#64748B] dark:border-white/10 dark:text-slate-400">
+        <span className="inline-flex items-start gap-2">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6B0C] dark:text-[#ECC76A]" />
+          <span>Flat 205, Vastu Shikhar, Sakari, Bilaspur, Chhattisgarh – 495003</span>
+        </span>
+        <a href="mailto:conceptmadeeasyclasses@gmail.com" className="font-semibold text-[#061F48] underline underline-offset-2 hover:text-[#9A6B0C] dark:text-[#ECC76A]">
+          conceptmadeeasyclasses@gmail.com
+        </a>
+      </p>
     </section>
   );
 }
